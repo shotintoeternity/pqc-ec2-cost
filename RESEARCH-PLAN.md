@@ -4,7 +4,7 @@ Working plan for carrying out `AWS-PQC-Research-Plan.md` (protocol v1, 23 Dec 20
 
 **Status (2026-12-23):** Pilot done (about $3.40, torn down and verified); gate GO with the ML-DSA bound of v1.1
 item 22. Scope reduced to primitives only, on Spot with On-Demand cost basis (v1.1 items 20–23; expected total about
-$11). Next: freeze the protocol, then five cohorts. D5 (publication venue) still open.
+$11). Next: freeze the protocol, then five cohorts. D5 settled: blog post, with the repository public alongside it.
 The protocol says *what* to measure. This file covers what upstream already provides,
 gaps in v1, decisions still open, and the ordered work. Started 2026-12-23.
 
@@ -98,7 +98,7 @@ The problems are elsewhere:
 - [x] Throughput/latency driver `driver/pqbench.c` + per-host matrix runner `driver/run_matrix.py` (shuffled with a recorded seed).
 - [x] Local run: all 16 operation × library cells pass the correctness and cross-library checks. Ratios match upstream's V1 figures.
 - [x] `analysis/pqcost.py` (protocol §3 formulas, host medians, ranking rule) + 8 hand-calculated tests.
-- [x] D1–D4 settled; protocol v1.1 drafted. D5 (publication venue) is still open and needed before Week 3.
+- [x] D1–D5 settled; protocol v1.1 drafted. D5 (2026-12-23): blog post, repository public alongside it.
 
 ### Week 1 – Build and pilot (14–20 h, about $6 AWS)
 - [x] Terraform written (`infra/`): VPC, single AZ, SGs (server port from client SG only), SSM role, private S3 bucket,
