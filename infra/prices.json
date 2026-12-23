@@ -1,8 +1,8 @@
 {
   "checked": "2026-12-23",
-  "source": "AWS On-Demand, Linux, shared tenancy, us-east-1; re-confirm with calculator.aws on launch day and update 'checked'",
+  "source": "AWS On-Demand, Linux, shared tenancy, us-east-1; confirmed via AWS Pricing API 2026-12-23 and update 'checked'",
   "usd_per_hour": {
-    "c7g.2xlarge": 0.289,
+    "c7g.2xlarge": 0.290,
     "c7a.2xlarge": 0.41056,
     "c7i.2xlarge": 0.357
   }
