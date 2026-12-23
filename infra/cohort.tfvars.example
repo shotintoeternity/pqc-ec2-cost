@@ -2,6 +2,8 @@
 # (protocol v1.1 item 20: TLS dropped from the main study). Between cohorts: apply with hosts = {}.
 budget_email = "you@example.com"
 cohort       = "c1"
+# v1.1 item 24: one zone per cohort. c1 use1-az1, c2 use1-az2, c3 use1-az4, c4 use1-az5, c5 use1-az6
+az_id        = "use1-az1"
 spot         = true
 # Frozen after the pilot (terraform output ami_ids, 2026-12-23):
 ami_ids = { amd64 = "ami-0bc61800db4b2b4d5", arm64 = "ami-050145456d4dd0a15" }

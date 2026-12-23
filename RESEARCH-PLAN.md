@@ -119,7 +119,7 @@ The problems are elsewhere:
       TLS grid with refinement, ENA allowance counters, kernel mitigations in manifests. Protocol v1.1 items 14–19.
 
 ### Week 2 – Main measurement (about $6.50 AWS on Spot)
-- [ ] Five primitives-only cohorts (`infra/cohort.tfvars.example`, `spot = true`) over three or more days, with matched windows and randomized workload order (seed recorded).
+- [ ] Five primitives-only cohorts (`infra/cohort.tfvars.example`, `spot = true`), one zone per cohort, back to back on one day (v1.1 item 24), with matched windows and randomized workload order (seed recorded).
 - [ ] Teardown verification script after each cohort: no instances, volumes or EIPs left with the project tag.
 
 ### Week 3 – Analysis and release (10–16 h)
