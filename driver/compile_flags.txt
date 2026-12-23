@@ -1,0 +1,3 @@
+-std=c11
+-I../third_party/crypto-notes/notes/000003-fast-mlkem-mldsa/code/include
+-I../out/openssl/include

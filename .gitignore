@@ -1,0 +1,15 @@
+# fetched sources and build outputs (re-created by build/fetch.sh and build/build-*.sh)
+third_party/
+out/
+# terraform
+infra/.terraform/
+infra/*.tfstate
+infra/*.tfstate.*
+infra/.terraform.lock.hcl.bak
+*.tfvars
+# python
+__pycache__/
+.ipynb_checkpoints/
+# local
+.DS_Store
+.env
