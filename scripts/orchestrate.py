@@ -64,11 +64,17 @@ def ssm(instance_ids, script, timeout=600):
     return res
 
 
+START_FAILED = False
+
+
 def start_unit(iid, unit, cmd):
     script = (f"systemctl stop {unit} 2>/dev/null; systemctl reset-failed {unit} 2>/dev/null; "
               f"test -f /opt/study/READY || {{ echo NOT_READY; exit 1; }}; "
-              f"systemd-run --unit={unit} -p WorkingDirectory=/opt/study {cmd}")
+              f"systemd-run --unit={unit} -p WorkingDirectory=/opt/study /opt/study/{cmd}")  # systemd needs an absolute path
     status, out, err = ssm([iid], script, timeout=60)[iid]
+    if status != "Success":
+        global START_FAILED
+        START_FAILED = True
     return status, (out + err).strip()
 
 
@@ -143,6 +149,8 @@ def run_tls(a, mode_arg):
         cmd = (f"driver/host/tls_client.sh {shlex.quote(a.cohort)} {s} {hosts[s]['private_ip']} {seed + i} {shlex.quote(m)}")
         st, msg = start_unit(hosts[c]["id"], f"pqc-tls-client-{a.cohort}-{s}", cmd)
         print(f"client {c:8s} -> {s:8s} {st}: {msg}")
+    if START_FAILED:
+        return
     print("clients started. Poll with `status`; run `stop` afterwards to stop the servers and upload their logs.",
           file=sys.stderr)
 
@@ -200,7 +208,11 @@ def main():
         if name in ("tls", "tls-probe"):
             x.add_argument("--pair", action="append", help="SERVER:CLIENT host names (default: X:cli-X)")
     a = ap.parse_args()
-    return a.f(a) or 0
+    rc = a.f(a) or 0
+    if START_FAILED:
+        print("error: at least one unit failed to start", file=sys.stderr)
+        return 1
+    return rc
 
 
 if __name__ == "__main__":
