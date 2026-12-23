@@ -13,6 +13,7 @@ while true; do
     while IFS= read -r l; do
       case "$l" in
         *"all requested cohorts done"*) notify "All cohorts done. Ask Claude for the analysis."; exit 0 ;;
+        *"gate reported"*) notify "$(echo "$l" | awk '{print $2}') collected (upstream deviations, informational)" ;;
         *"gate GO"*) notify "$(echo "$l" | awk '{print $2}') collected, gate GO" ;;
         *interrupt*|*relaunch*) notify "Spot interruption: $(echo "$l" | cut -c22-120)" ;;
         *"failed=1"*|*"failed=2"*|*"failed=3"*|*FAIL*|*"not ready"*|*"launch failed"*|*"prices changed"*|*TEARDOWN*|*Error*)
