@@ -39,7 +39,7 @@ EOF
 
 for c in "${COHORTS[@]}"; do
   az=$(zone "$c"); [ -n "$az" ] || { log "unknown cohort $c"; exit 1; }
-  vars=infra/$c.tfvars
+  vars=$ROOT/infra/$c.tfvars
   if [ "$(ls data/raw/$c/*-primitives.done 2>/dev/null | wc -l)" -ge 3 ]; then log "$c already collected, skipping"; continue; fi
   if [ ! -f "$vars" ]; then
     : "${BUDGET_EMAIL:?set BUDGET_EMAIL or create $vars}"
