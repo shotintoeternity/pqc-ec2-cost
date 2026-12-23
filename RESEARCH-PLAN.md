@@ -101,8 +101,12 @@ The problems are elsewhere:
 - [ ] Deferred to Week 1: TLS load client choice and config (open-loop; candidates: a small custom client on libssl, or `openssl s_time` is **not** suitable because it is closed-loop).
 
 ### Week 1 – Build and pilot (14–20 h, about $6 AWS)
-- [ ] Terraform: VPC, single AZ, SGs (server port from client SG only), SSM role, private S3 bucket,
-      project tag, budget alerts at $20/$40/$55, expiry Lambda or scheduled job, `instance_initiated_shutdown_behavior=terminate`.
+- [x] Terraform written (`infra/`): VPC, single AZ, SGs (server port from client SG only), SSM role, private S3 bucket,
+      project tag, budget alerts at $20/$40/$55, expiry Lambda, `instance_initiated_shutdown_behavior=terminate`.
+      `terraform validate` and plans (base: 31 resources; pilot: +3 instances + code object) pass. **Not applied.**
+- [ ] Orchestrator: SSM Run Command wrapper that starts run_matrix.py on all three hosts in the same time window,
+      collects manifests, uploads CSV to S3, and pulls results locally.
+- [ ] TLS: open-loop load client + `openssl s_server` config (X25519 and X25519MLKEM768; resumption and 0-RTT off).
 - [ ] Build fastpq and OpenSSL 3.5.9 on each architecture. Run `make check` and the published vectors. Run cross-library round trips.
 - [ ] Two-hour pilot per family. Apply the go/no-go of protocol step 5 **plus** the warm.tsv gate (§3.4).
 - [ ] TLS smoke test: negotiated group `X25519MLKEM768` is confirmed; pick five offered loads per group.

@@ -1,0 +1,17 @@
+# Copy to c1.tfvars ... c5.tfvars (gitignored). One cohort = one fresh instance per family.
+# Phase A (primitives, ~2 h incl. build): apply with the three servers only.
+# Phase B (TLS, 1 h): re-apply adding the three clients. Servers keep running; max_hours covers both phases.
+# Between cohorts: apply with hosts = {} (keeps VPC, bucket and expiry job, which cost nothing or almost nothing).
+budget_email = "you@example.com"
+cohort       = "c1"
+# Freeze after the pilot (terraform output ami_ids):
+# ami_ids = { amd64 = "ami-...", arm64 = "ami-..." }
+hosts = {
+  c7g = { type = "c7g.2xlarge", role = "server", max_hours = 4.5 }
+  c7a = { type = "c7a.2xlarge", role = "server", max_hours = 4.5 }
+  c7i = { type = "c7i.2xlarge", role = "server", max_hours = 4.5 }
+  # phase B:
+  # cli-c7g = { type = "c7i.2xlarge", role = "client", max_hours = 1.5 }
+  # cli-c7a = { type = "c7i.2xlarge", role = "client", max_hours = 1.5 }
+  # cli-c7i = { type = "c7i.2xlarge", role = "client", max_hours = 1.5 }
+}

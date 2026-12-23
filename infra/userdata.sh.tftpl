@@ -1,0 +1,43 @@
+#!/bin/bash
+# Bootstrap for a ${project} host (${name}, role ${role}, cohort ${cohort}). Runs once as root via cloud-init.
+set -euo pipefail
+exec > >(tee -a /var/log/pqc-bootstrap.log) 2>&1
+
+# 1. Expiry on the host itself: shutdown is instance-initiated, so EC2 terminates the instance and deletes its volume.
+shutdown -h +${max_minutes} "pqc expiry after ${max_minutes} min"
+
+# 2. Remove sources of background CPU work that would disturb timing.
+systemctl disable --now unattended-upgrades.service apt-daily.timer apt-daily-upgrade.timer motd-news.timer 2>/dev/null || true
+systemctl mask apt-daily.service apt-daily-upgrade.service 2>/dev/null || true
+snap refresh --hold=forever 2>/dev/null || true
+
+# 3. Packages: build tools and the AWS CLI (for S3 transfers).
+export DEBIAN_FRONTEND=noninteractive
+apt-get update -q
+apt-get install -y -q --no-install-recommends build-essential python3 git curl ca-certificates perl
+snap install aws-cli --classic
+AWS=/snap/bin/aws
+
+upload_log() { $AWS s3 cp --only-show-errors /var/log/pqc-bootstrap.log "s3://${bucket}/logs/${cohort}/${name}-bootstrap.log" || true; }
+trap upload_log EXIT
+
+# 4. Study code and pinned sources, then build (fastpq tests on the published vectors run here).
+mkdir -p /opt/study
+$AWS s3 cp --only-show-errors "s3://${bucket}/code/study.tar.gz" - | tar xz -C /opt/study
+cd /opt/study
+build/fetch.sh
+build/build-fastpq.sh
+build/build-openssl.sh
+make -C driver
+chown -R ubuntu:ubuntu /opt/study
+
+# 5. Record identity for orchestration; the orchestrator writes the manifest with the confirmed price.
+cat > /opt/study/HOST.env <<ENV
+PQC_NAME=${name}
+PQC_ROLE=${role}
+PQC_COHORT=${cohort}
+PQC_BUCKET=${bucket}
+PQC_TLS_PORT=${tls_port}
+ENV
+touch /opt/study/READY
+echo "bootstrap complete"

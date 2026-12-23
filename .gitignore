@@ -13,3 +13,4 @@ __pycache__/
 # local
 .DS_Store
 .env
+infra/.build/
