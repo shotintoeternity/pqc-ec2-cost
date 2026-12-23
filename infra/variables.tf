@@ -50,6 +50,12 @@ variable "ami_ids" {
   default     = {}
 }
 
+variable "spot" {
+  description = "Launch hosts as one-time Spot instances (protocol v1.1 item 21). Costs in the analysis still use On-Demand prices."
+  type        = bool
+  default     = false
+}
+
 variable "root_volume_gb" {
   type    = number
   default = 20

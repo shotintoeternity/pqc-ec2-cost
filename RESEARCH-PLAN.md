@@ -2,8 +2,9 @@
 
 Working plan for carrying out `AWS-PQC-Research-Plan.md` (protocol v1, 23 Dec 2026).
 
-**Status (2026-12-23):** Week 0 done except D5. Changes from v1 and the adopted decisions are in
-`protocol/v1.1-changes.md`. Next: Week 1 (Terraform and pilot), which is the first step that spends money on AWS.
+**Status (2026-12-23):** Pilot done (about $3.40, torn down and verified); gate GO with the ML-DSA bound of v1.1
+item 22. Scope reduced to primitives only, on Spot with On-Demand cost basis (v1.1 items 20–23; expected total about
+$11). Next: freeze the protocol, then five cohorts. D5 (publication venue) still open.
 The protocol says *what* to measure. This file covers what upstream already provides,
 gaps in v1, decisions still open, and the ordered work. Started 2026-12-23.
 
@@ -108,21 +109,22 @@ The problems are elsewhere:
 - [x] TLS: `driver/tlsbench.c` (multi-threaded handshake server + open-loop client + group check) and
       `driver/tls_sweep.py` (main sweep + pilot load probe). Tested locally on macOS and in an Ubuntu 24.04 container.
       `openssl s_server` was not used because it handles one connection at a time.
-- [ ] Build fastpq and OpenSSL 3.5.9 on each architecture. Run `make check` and the published vectors. Run cross-library round trips.
-- [ ] Two-hour pilot per family. Apply the go/no-go of protocol step 5 **plus** the warm.tsv gate (§3.4).
-- [ ] TLS smoke test: negotiated group `X25519MLKEM768` is confirmed; pick five offered loads per group.
+- [x] Build fastpq and OpenSSL 3.5.9 on each architecture; vectors and cross-library checks pass (pilot boot).
+- [x] Pilot, one host per family (2026-12-23): 96/96 cells, code paths correct, ML-KEM within ±3% of upstream.
+      ML-DSA sign/verify +9–17% (1 KiB vs 32-byte messages; v1.1 item 22). Gate GO.
+- [x] TLS probes: group confirmed, but every pair was client-limited. TLS dropped from the main study (v1.1 item 20).
 - [ ] Freeze protocol and manifest. Tag the repo `protocol-frozen`.
 
 - [x] Validity review before the pilot (2026-12-23): fixed inputs, prepared-key and keygen-decaps operations, dense
       TLS grid with refinement, ENA allowance counters, kernel mitigations in manifests. Protocol v1.1 items 14–19.
 
-### Week 2 – Main measurement (16–24 h, about $30 AWS)
-- [ ] Five cohorts over three or more days, with matched windows and randomized workload order (seed recorded).
+### Week 2 – Main measurement (about $6.50 AWS on Spot)
+- [ ] Five primitives-only cohorts (`infra/cohort.tfvars.example`, `spot = true`) over three or more days, with matched windows and randomized workload order (seed recorded).
 - [ ] Teardown verification script after each cohort: no instances, volumes or EIPs left with the project tag.
 
 ### Week 3 – Analysis and release (10–16 h)
 - [ ] Host medians, within-cohort ratios, and the ranking rule from §3.2.
-- [ ] Charts: cost vs throughput; p99 vs offered load; ranking-change table.
+- [ ] Charts: cost vs throughput; latency percentiles; ranking-change table.
 - [ ] Reconcile with Cost Explorer by tag. Write the two-page brief. Publish the repository.
 
 ## 6. Proposed layout

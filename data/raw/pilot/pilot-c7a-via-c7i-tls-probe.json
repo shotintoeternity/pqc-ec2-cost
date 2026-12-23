@@ -1,0 +1,26 @@
+{
+  "X25519MLKEM768": {
+    "knee": 11000.0,
+    "first_fail": 12000.0,
+    "client_limited_seen": true,
+    "suggested_loads": [
+      6600,
+      8200,
+      9400,
+      10400,
+      11600
+    ]
+  },
+  "X25519": {
+    "knee": 15000.0,
+    "first_fail": 16000,
+    "client_limited_seen": true,
+    "suggested_loads": [
+      9000,
+      11200,
+      12800,
+      14200,
+      15800
+    ]
+  }
+}

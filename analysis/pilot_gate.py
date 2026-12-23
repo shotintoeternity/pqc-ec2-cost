@@ -6,7 +6,8 @@
 Checks, per pilot host:
   1. every throughput/latency cell exists and has zero failed calls and zero correctness failures;
   2. fastpq chose the expected code path (c7g: sha3, c7a: zen, c7i: avx512);
-  3. 1-worker fastpq times are within +-15% of upstream warm.tsv for the same core (or need an explanation);
+  3. 1-worker fastpq times are within +-15% of upstream warm.tsv for the same core (ML-DSA sign/verify: -15%..+25%,
+     v1.1 item 22), or need an explanation;
   4. the matrix fitted its time window (from the run_matrix log).
 Exit 0 if every check passes, 1 otherwise.
 """
@@ -33,6 +34,10 @@ WARM_OP = {
     "mldsa65-sign-prepared": ("ML-DSA-65", "sign, precomputed key"), "mldsa65-verify": ("ML-DSA-65", "verify"),
 }
 TOLERANCE = 0.15
+# Protocol v1.1 item 22: our ML-DSA messages are 1 KiB (protocol v1), upstream's are 32 bytes, and signing attempts
+# depend on the input set. These ops get a wider, one-sided bound and are marked as an explained departure.
+EXPLAINED = {"mldsa65-sign", "mldsa65-sign-prepared", "mldsa65-verify"}
+EXPLAINED_BOUNDS = (-0.15, 0.25)
 EXPECTED_CELLS = 12 * 2 * 3 + 12 * 2  # throughput + latency
 
 
@@ -82,9 +87,14 @@ def main():
                 continue
             ours = 1e6 / statistics.median(v)
             dev = ours / ref - 1
-            within = abs(dev) <= TOLERANCE
+            if op in EXPLAINED:
+                within = EXPLAINED_BOUNDS[0] <= dev <= EXPLAINED_BOUNDS[1]
+                label = "PASS*" if within else "CHECK"
+            else:
+                within = abs(dev) <= TOLERANCE
+                label = "PASS" if within else "CHECK"
             c3 &= within
-            print(f"  [{'PASS' if within else 'CHECK'}] {op:26s} ours {ours:7.2f} us  upstream {ref:7.2f} us  {dev:+6.1%}")
+            print(f"  [{label}] {op:26s} ours {ours:7.2f} us  upstream {ref:7.2f} us  {dev:+6.1%}")
         logp = path + ".log.jsonl"
         c4 = False
         if os.path.exists(logp):
@@ -103,6 +113,7 @@ def main():
         for g, v in d.items():
             print(f"  {g:16s} knee {v['knee']:>8.0f}/s  client_limited_seen={v['client_limited_seen']}  "
                   f"grid {v['suggested_loads']}")
+    print("\n* explained departure (v1.1 item 22): 1 KiB messages vs upstream's 32 B; bound -15%..+25%")
     print("\nGO" if ok_all else "\nNO-GO (or explain each CHECK before collecting main data)")
     return 0 if ok_all else 1
 

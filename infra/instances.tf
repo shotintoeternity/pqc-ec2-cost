@@ -26,6 +26,19 @@ resource "aws_instance" "host" {
   iam_instance_profile                 = aws_iam_instance_profile.host.name
   instance_initiated_shutdown_behavior = "terminate"
   monitoring                           = false
+
+  # Protocol v1.1 item 21: main-study cohorts run on one-time Spot (same hardware, lower price); results are still
+  # costed at On-Demand prices from prices.json. No max price: the cap is the On-Demand price.
+  dynamic "instance_market_options" {
+    for_each = var.spot ? [1] : []
+    content {
+      market_type = "spot"
+      spot_options {
+        spot_instance_type             = "one-time"
+        instance_interruption_behavior = "terminate"
+      }
+    }
+  }
   # no key pair: access is through SSM Session Manager only
 
   metadata_options {
@@ -58,6 +71,7 @@ resource "aws_instance" "host" {
     Cohort            = var.cohort
     Role              = each.value.role
     ExpiresAfterHours = tostring(each.value.max_hours)
+    Market            = var.spot ? "spot" : "on-demand"
   }
 
   depends_on = [aws_s3_object.code, aws_iam_role_policy.host_s3, aws_iam_role_policy_attachment.ssm, aws_route_table_association.this]

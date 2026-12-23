@@ -206,6 +206,13 @@
             "string",
             "null"
           ]
+        },
+        "lifecycle": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "spot or on-demand (IMDS instance-life-cycle); costs always use On-Demand prices"
         }
       }
     },

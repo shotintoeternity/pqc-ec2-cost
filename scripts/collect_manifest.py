@@ -59,7 +59,8 @@ def imds():
     out = {}
     for k, path in [("instance_type", "meta-data/instance-type"), ("instance_id", "meta-data/instance-id"),
                     ("ami_id", "meta-data/ami-id"), ("az", "meta-data/placement/availability-zone"),
-                    ("az_id", "meta-data/placement/availability-zone-id"), ("region", "meta-data/placement/region")]:
+                    ("az_id", "meta-data/placement/availability-zone-id"), ("region", "meta-data/placement/region"),
+                    ("lifecycle", "meta-data/instance-life-cycle")]:
         try:
             out[k] = req(path, tok)
         except OSError:
