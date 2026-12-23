@@ -73,8 +73,8 @@ resource "aws_vpc_security_group_ingress_rule" "server_tls" {
   referenced_security_group_id = aws_security_group.client.id
   ip_protocol                  = "tcp"
   from_port                    = var.tls_port
-  to_port                      = var.tls_port
-  description                  = "TLS test traffic from clients (private addresses)"
+  to_port                      = var.tls_port + 1
+  description                  = "TLS test traffic from clients: X25519 on tls_port, X25519MLKEM768 on tls_port+1"
 }
 
 resource "aws_vpc_security_group_egress_rule" "all" {

@@ -98,15 +98,16 @@ The problems are elsewhere:
 - [x] Local run: all 16 operation × library cells pass the correctness and cross-library checks. Ratios match upstream's V1 figures.
 - [x] `analysis/pqcost.py` (protocol §3 formulas, host medians, ranking rule) + 8 hand-calculated tests.
 - [x] D1–D4 settled; protocol v1.1 drafted. D5 (publication venue) is still open and needed before Week 3.
-- [ ] Deferred to Week 1: TLS load client choice and config (open-loop; candidates: a small custom client on libssl, or `openssl s_time` is **not** suitable because it is closed-loop).
 
 ### Week 1 – Build and pilot (14–20 h, about $6 AWS)
 - [x] Terraform written (`infra/`): VPC, single AZ, SGs (server port from client SG only), SSM role, private S3 bucket,
       project tag, budget alerts at $20/$40/$55, expiry Lambda, `instance_initiated_shutdown_behavior=terminate`.
       `terraform validate` and plans (base: 31 resources; pilot: +3 instances + code object) pass. **Not applied.**
-- [ ] Orchestrator: SSM Run Command wrapper that starts run_matrix.py on all three hosts in the same time window,
-      collects manifests, uploads CSV to S3, and pulls results locally.
-- [ ] TLS: open-loop load client + `openssl s_server` config (X25519 and X25519MLKEM768; resumption and 0-RTT off).
+- [x] Orchestrator `scripts/orchestrate.py` (SSM Run Command + systemd-run units; done/failed markers; S3 upload and fetch)
+      and host task scripts `driver/host/*.sh`.
+- [x] TLS: `driver/tlsbench.c` (multi-threaded handshake server + open-loop client + group check) and
+      `driver/tls_sweep.py` (main sweep + pilot load probe). Tested locally on macOS and in an Ubuntu 24.04 container.
+      `openssl s_server` was not used because it handles one connection at a time.
 - [ ] Build fastpq and OpenSSL 3.5.9 on each architecture. Run `make check` and the published vectors. Run cross-library round trips.
 - [ ] Two-hour pilot per family. Apply the go/no-go of protocol step 5 **plus** the warm.tsv gate (§3.4).
 - [ ] TLS smoke test: negotiated group `X25519MLKEM768` is confirmed; pick five offered loads per group.

@@ -36,6 +36,16 @@ def pins():
     return p
 
 
+def study_source():
+    """Commit of the study code: from git when run in the repo, else from STUDY_COMMIT written by infra/package.sh."""
+    if os.path.isdir(os.path.join(ROOT, ".git")):
+        return {"study_commit": sh("git", "-C", ROOT, "rev-parse", "HEAD"),
+                "study_dirty": bool(sh("git", "-C", ROOT, "status", "--porcelain")), "study_source": "git"}
+    f = os.path.join(ROOT, "STUDY_COMMIT")
+    commit = open(f).read().strip() if os.path.exists(f) else None
+    return {"study_commit": commit, "study_dirty": False, "study_source": "archive"}
+
+
 def imds():
     def req(path, token=None, method="GET"):
         h = {"X-aws-ec2-metadata-token": token} if token else {"X-aws-ec2-metadata-token-ttl-seconds": "60"}
@@ -75,6 +85,14 @@ def topology():
     return sorted(cpus, key=lambda c: c["cpu"])
 
 
+def as_int(v):
+    """lscpu prints '-' for fields it cannot determine (seen in VMs); keep those as null instead of failing."""
+    try:
+        return int(v)
+    except ValueError:
+        return None
+
+
 def cpu_info():
     info = {"model": None, "logical": os.cpu_count(), "flags_of_interest": []}
     if sys.platform == "darwin":
@@ -88,11 +106,11 @@ def cpu_info():
         if k == "Model name":
             info["model"] = v
         elif k == "Thread(s) per core":
-            info["threads_per_core"] = int(v)
+            info["threads_per_core"] = as_int(v)
         elif k == "Core(s) per socket":
-            info["cores_per_socket"] = int(v)
+            info["cores_per_socket"] = as_int(v)
         elif k == "Socket(s)":
-            info["sockets"] = int(v)
+            info["sockets"] = as_int(v)
         elif k == "Flags":
             want = {"avx2", "avx512f", "avx512vl", "avx512vbmi2", "bmi2", "adx", "sha3", "sha512", "asimd", "dit", "sb"}
             info["flags_of_interest"] = sorted(set(v.split()) & want)
@@ -135,8 +153,7 @@ def main():
         "sources": {"upstream_commit_pinned": p.get("UPSTREAM_COMMIT"),
                     "upstream_commit_checked_out": sh("git", "-C", up, "rev-parse", "HEAD"),
                     "openssl_version": p.get("OPENSSL_VERSION"), "openssl_sha256": p.get("OPENSSL_SHA256"),
-                    "study_commit": sh("git", "-C", ROOT, "rev-parse", "HEAD"),
-                    "study_dirty": bool(sh("git", "-C", ROOT, "status", "--porcelain"))},
+                    **study_source()},
         "builds": {"fastpq_cflags": "-O2 (upstream Makefile default)",
                    "fastpq_target_observed": driver_target(),
                    "openssl_flags": open(flags_file).read().strip().splitlines() if os.path.exists(flags_file) else None},

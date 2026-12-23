@@ -12,10 +12,16 @@ ifeq ($(shell uname -s),Linux)
 LDLIBS += -Wl,-z,now -ldl
 endif
 
+all: $(OUT)/pqbench $(OUT)/tlsbench
+
+$(OUT)/tlsbench: tlsbench.c $(OPENSSL)/lib/libssl.a $(OPENSSL)/lib/libcrypto.a
+	@mkdir -p $(OUT)
+	$(CC) $(CFLAGS) -std=c11 -Wall -Wextra -I$(OPENSSL)/include -o $@ tlsbench.c $(OPENSSL)/lib/libssl.a $(OPENSSL)/lib/libcrypto.a -lpthread -lm $(if $(filter Linux,$(shell uname -s)),-ldl)
+
 $(OUT)/pqbench: pqbench.c $(FASTPQ_LIB) $(OPENSSL)/lib/libcrypto.a
 	@mkdir -p $(OUT)
 	$(CC) $(CFLAGS) -std=c11 -Wall -Wextra -I$(FASTPQ_INC) -I$(OPENSSL)/include -o $@ pqbench.c $(LDLIBS)
 
 clean:
-	rm -f $(OUT)/pqbench
-.PHONY: clean
+	rm -f $(OUT)/pqbench $(OUT)/tlsbench
+.PHONY: all clean

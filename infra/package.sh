@@ -6,5 +6,6 @@ if [ -n "$(git -C "$ROOT" status --porcelain)" ]; then
   echo "warning: working tree has uncommitted changes; they will not be in the archive" >&2
   [ "${ALLOW_DIRTY:-0}" = 1 ] || { echo "commit first, or set ALLOW_DIRTY=1 (pilot only)" >&2; exit 1; }
 fi
-git -C "$ROOT" archive --format=tar.gz -o "$ROOT/out/study.tar.gz" HEAD
+git -C "$ROOT" archive --format=tar.gz --add-virtual-file="STUDY_COMMIT:$(git -C "$ROOT" rev-parse HEAD)" \
+  -o "$ROOT/out/study.tar.gz" HEAD
 echo "out/study.tar.gz from $(git -C "$ROOT" rev-parse --short HEAD)"

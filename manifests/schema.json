@@ -3,59 +3,232 @@
   "title": "PQC-on-EC2 run manifest",
   "description": "One per host per cohort, written by scripts/collect_manifest.py before measurement starts.",
   "type": "object",
-  "required": ["schema_version", "run_id", "role", "collected_utc", "host", "cpu", "toolchain", "sources", "builds", "ec2", "pricing"],
+  "required": [
+    "schema_version",
+    "run_id",
+    "role",
+    "collected_utc",
+    "host",
+    "cpu",
+    "toolchain",
+    "sources",
+    "builds",
+    "ec2",
+    "pricing"
+  ],
   "properties": {
-    "schema_version": {"const": 1},
-    "run_id": {"type": "string", "description": "cohort-family, e.g. c3-c7a"},
-    "role": {"enum": ["server", "client", "build", "dev"]},
-    "collected_utc": {"type": "string", "format": "date-time"},
+    "schema_version": {
+      "const": 1
+    },
+    "run_id": {
+      "type": "string",
+      "description": "cohort-family, e.g. c3-c7a"
+    },
+    "role": {
+      "enum": [
+        "server",
+        "client",
+        "build",
+        "dev"
+      ]
+    },
+    "collected_utc": {
+      "type": "string",
+      "format": "date-time"
+    },
     "host": {
       "type": "object",
-      "required": ["hostname", "os", "kernel", "arch"],
-      "properties": {"hostname": {"type": "string"}, "os": {"type": "string"}, "kernel": {"type": "string"}, "arch": {"type": "string"}}
-    },
-    "cpu": {
-      "type": "object",
-      "required": ["model", "logical"],
+      "required": [
+        "hostname",
+        "os",
+        "kernel",
+        "arch"
+      ],
       "properties": {
-        "model": {"type": ["string", "null"]},
-        "logical": {"type": "integer"},
-        "threads_per_core": {"type": "integer"},
-        "cores_per_socket": {"type": "integer"},
-        "sockets": {"type": "integer"},
-        "flags_of_interest": {"type": "array", "items": {"type": "string"}},
-        "topology": {
-          "type": ["array", "null"],
-          "items": {"type": "object", "required": ["cpu", "core_id", "package", "siblings"]}
+        "hostname": {
+          "type": "string"
+        },
+        "os": {
+          "type": "string"
+        },
+        "kernel": {
+          "type": "string"
+        },
+        "arch": {
+          "type": "string"
         }
       }
     },
-    "toolchain": {"type": "object", "required": ["cc", "python"]},
+    "cpu": {
+      "type": "object",
+      "required": [
+        "model",
+        "logical"
+      ],
+      "properties": {
+        "model": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "logical": {
+          "type": "integer"
+        },
+        "threads_per_core": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "cores_per_socket": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "sockets": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "flags_of_interest": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "topology": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "object",
+            "required": [
+              "cpu",
+              "core_id",
+              "package",
+              "siblings"
+            ]
+          }
+        }
+      }
+    },
+    "toolchain": {
+      "type": "object",
+      "required": [
+        "cc",
+        "python"
+      ]
+    },
     "sources": {
       "type": "object",
-      "required": ["upstream_commit_pinned", "upstream_commit_checked_out", "openssl_version", "openssl_sha256", "study_commit", "study_dirty"],
-      "properties": {"study_dirty": {"type": "boolean", "description": "must be false for main-study runs"}}
+      "required": [
+        "upstream_commit_pinned",
+        "upstream_commit_checked_out",
+        "openssl_version",
+        "openssl_sha256",
+        "study_commit",
+        "study_dirty"
+      ],
+      "properties": {
+        "study_dirty": {
+          "type": "boolean",
+          "description": "must be false for main-study runs"
+        }
+      }
     },
     "builds": {
       "type": "object",
-      "required": ["fastpq_cflags", "fastpq_target_observed", "openssl_flags"],
-      "properties": {"fastpq_target_observed": {"enum": ["portable", "avx2", "avx512y", "avx512", "neon", "sha3", "apple", "zen", "v2", null]}}
+      "required": [
+        "fastpq_cflags",
+        "fastpq_target_observed",
+        "openssl_flags"
+      ],
+      "properties": {
+        "fastpq_target_observed": {
+          "enum": [
+            "portable",
+            "avx2",
+            "avx512y",
+            "avx512",
+            "neon",
+            "sha3",
+            "apple",
+            "zen",
+            "v2",
+            null
+          ]
+        }
+      }
     },
     "ec2": {
-      "type": ["object", "null"],
+      "type": [
+        "object",
+        "null"
+      ],
       "properties": {
-        "instance_type": {"type": ["string", "null"]},
-        "instance_id": {"type": ["string", "null"]},
-        "ami_id": {"type": ["string", "null"]},
-        "az": {"type": ["string", "null"]},
-        "az_id": {"type": ["string", "null"]},
-        "region": {"type": ["string", "null"]}
+        "instance_type": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "instance_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "ami_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "az": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "az_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "region": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
       }
     },
     "pricing": {
       "type": "object",
-      "required": ["usd_per_hour", "checked", "basis"],
-      "properties": {"usd_per_hour": {"type": ["number", "null"]}, "checked": {"type": ["string", "null"]}}
+      "required": [
+        "usd_per_hour",
+        "checked",
+        "basis"
+      ],
+      "properties": {
+        "usd_per_hour": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "checked": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
     }
   }
 }

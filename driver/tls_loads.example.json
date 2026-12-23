@@ -1,0 +1,6 @@
+{
+  "_comment": "Copy to tls_loads.json after the pilot: five offered loads (handshakes/s) per family and group, from `orchestrate.py tls-probe` suggested_loads. Freeze before cohort 1. Values below are placeholders.",
+  "c7g.2xlarge": {"X25519": [5000, 10000, 15000, 20000, 25000], "X25519MLKEM768": [5000, 10000, 15000, 20000, 25000]},
+  "c7a.2xlarge": {"X25519": [5000, 10000, 15000, 20000, 25000], "X25519MLKEM768": [5000, 10000, 15000, 20000, 25000]},
+  "c7i.2xlarge": {"X25519": [5000, 10000, 15000, 20000, 25000], "X25519MLKEM768": [5000, 10000, 15000, 20000, 25000]}
+}

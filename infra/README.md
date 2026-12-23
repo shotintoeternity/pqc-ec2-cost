@@ -5,7 +5,7 @@ at little or no cost. Instances exist only while `hosts` is non-empty.
 
 | file | what it creates |
 |---|---|
-| `main.tf` | VPC, one public subnet in `az_id` (default use1-az4), IGW, free S3 gateway endpoint, security groups (server: TLS port from client SG only; nothing inbound from the internet) |
+| `main.tf` | VPC, one public subnet in `az_id` (default use1-az4), IGW, free S3 gateway endpoint, security groups (server: TLS ports 4433–4434 from client SG only; nothing inbound from the internet) |
 | `iam.tf` | host role: SSM Session Manager + S3 read `code/`, write `raw/ logs/ manifests/` |
 | `s3.tf` | private results bucket (public access blocked, SSE, TLS-only, objects expire after 30 days), code archive upload |
 | `instances.tf` | `hosts` map → instances: Ubuntu 24.04 per architecture, gp3 20 GB encrypted, IMDSv2 only, no key pair, shutdown = terminate |
@@ -21,8 +21,14 @@ cp pilot.tfvars.example pilot.tfvars     # set budget_email; *.tfvars is gitigno
 ./package.sh                             # out/study.tar.gz from the committed HEAD
 terraform init
 terraform apply -var-file=pilot.tfvars   # creates base + 3 pilot hosts (this costs money)
-terraform output hosts                   # SSM commands; wait for /opt/study/READY
-terraform apply -var-file=pilot.tfvars -var 'hosts={}'   # tear down instances, keep base
+cd ..
+scripts/orchestrate.py ready                         # repeat until every host prints READY (~10 min)
+scripts/orchestrate.py primitives --cohort pilot     # all hosts start in the same window
+scripts/orchestrate.py status --cohort pilot         # .done/.failed markers and progress
+scripts/orchestrate.py tls-probe --cohort pilot --pair c7g:c7a --pair c7a:c7i --pair c7i:c7g
+scripts/orchestrate.py stop --cohort pilot           # after clients finish: stops servers, uploads logs
+scripts/orchestrate.py fetch --cohort pilot          # -> data/raw/pilot, manifests/pilot
+cd infra && terraform apply -var-file=pilot.tfvars -var 'hosts={}'   # tear down instances, keep base
 ../scripts/verify-teardown.sh            # must print only "ok" lines
 ```
 
