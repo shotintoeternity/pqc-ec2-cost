@@ -17,7 +17,7 @@ make -C driver            # out/driver/pqbench, out/driver/tlsbench
 out/driver/pqbench --list
 out/driver/pqbench --lib fastpq --op mlkem768-decaps --workers 8          # 10 s warmup + 5 x 20 s windows
 driver/run_matrix.py --run-id c1-c7g --out data/raw/c1-c7g.csv            # full per-host matrix, about 97 min
-python3 -I scripts/collect_manifest.py --run-id c1-c7g --role server --price 0.289 --price-checked YYYY-MM-DD
+python3 -I scripts/collect_manifest.py --run-id c1-c7g --role server --price 0.290 --price-checked YYYY-MM-DD
 python3 -m unittest discover -s analysis
 
 driver/make_cert.sh out/tls

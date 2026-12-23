@@ -72,7 +72,7 @@ The problems are elsewhere:
    of clock behaviour, not crypto. → Record `/proc/cpuinfo` MHz, or perf cycles if available, per window.
 7. **External model use (GLM/DeepSeek).** This is fine for public CC0 code and synthetic data. → Add a rule:
    never paste AWS account IDs, ARNs, credentials or Terraform state into prompts.
-8. **Price check.** Rates match public On-Demand pricing (c7g list price is $0.289; the plan rounds to 0.29).
+8. **Price check.** Rates match public On-Demand pricing (Pricing API, 2026-12-23: c7g $0.290, c7a $0.41056, c7i $0.357).
    Recheck in the calculator on launch day and record it in the manifest.
 
 ## 4. Decisions (D1–D4 adopted with the recommended defaults on 2026-12-23; see protocol/v1.1-changes.md)
