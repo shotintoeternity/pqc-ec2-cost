@@ -50,46 +50,52 @@ for c in "${COHORTS[@]}"; do
   prices_unchanged || { log "On-Demand prices changed: update infra/prices.json, commit, rerun"; exit 1; }
   (cd infra && ./package.sh) | tail -1 || exit 1
 
-  launched=0
-  for attempt in spot spot-retry on-demand; do
-    spot=true; [ $attempt = on-demand ] && spot=false
-    log "apply ($attempt)"
-    if tf apply -auto-approve -var-file="$vars" -var "spot=$spot" > "out/$c-apply.log" 2>&1; then launched=1; break; fi
-    grep -E "Error" "out/$c-apply.log" | head -3
-    grep -qiE "capacity|InsufficientInstanceCapacity|MaxSpotInstanceCountExceeded|SpotMaxPriceTooLow" "out/$c-apply.log" || { teardown "$vars"; exit 1; }
-    tf apply -auto-approve -var-file="$vars" -var 'hosts={}' > /dev/null 2>&1
-    [ $attempt = spot ] && { log "Spot capacity error, retrying in 10 min"; sleep 600; }
-  done
-  [ $launched = 1 ] || { log "launch failed"; teardown "$vars"; exit 1; }
+  for round in 1 2; do  # round 2 only after a Spot interruption: relaunch On-Demand in the same zone
+    launched=0
+    attempts="spot spot-retry on-demand"; [ $round = 2 ] && attempts="on-demand"
+    for attempt in $attempts; do
+      spot=true; [ $attempt = on-demand ] && spot=false
+      log "apply ($attempt)"
+      if tf apply -auto-approve -var-file="$vars" -var "spot=$spot" > "out/$c-apply.log" 2>&1; then launched=1; break; fi
+      grep -E "Error" "out/$c-apply.log" | head -3
+      grep -qiE "capacity|InsufficientInstanceCapacity|MaxSpotInstanceCountExceeded|SpotMaxPriceTooLow" "out/$c-apply.log" || { teardown "$vars"; exit 1; }
+      tf apply -auto-approve -var-file="$vars" -var 'hosts={}' > /dev/null 2>&1
+      [ $attempt = spot ] && { log "Spot capacity error, retrying in 10 min"; sleep 600; }
+    done
+    [ $launched = 1 ] || { log "launch failed"; teardown "$vars"; exit 1; }
 
-  log "waiting for READY"
-  ok=0; for i in $(seq 1 30); do sleep 60; $O ready > "out/$c-ready.txt" 2>&1 && { ok=1; break; }; done
-  cat "out/$c-ready.txt"
-  [ $ok = 1 ] || { log "hosts not ready after 30 min"; teardown "$vars"; exit 1; }
+    log "waiting for READY"
+    ok=0; for i in $(seq 1 30); do sleep 60; $O ready > "out/$c-ready.txt" 2>&1 && { ok=1; break; }; done
+    cat "out/$c-ready.txt"
+    [ $ok = 1 ] || { log "hosts not ready after 30 min"; teardown "$vars"; exit 1; }
 
-  log "primitives"
-  $O primitives --cohort "$c" || { teardown "$vars"; exit 1; }
-  state=timeout
-  for i in $(seq 1 60); do  # up to 180 min
-    sleep 180
-    alive=$(aws ec2 describe-instances --filters "Name=tag:Project,Values=pqc-ec2" "Name=tag:Cohort,Values=$c" \
-            "Name=instance-state-name,Values=pending,running" --query 'length(Reservations[].Instances[])' --output text)
-    out=$($O status --cohort "$c" 2>&1)
-    n=$(grep -c "primitives\.done" <<<"$out"); f=$(grep -c "primitives\.failed" <<<"$out")
-    log "$c done=$n failed=$f alive=$alive"
-    if [ "$f" -gt 0 ]; then state=failed; break; fi
-    if [ "$n" -ge 3 ]; then state=done; break; fi
-    if [ "$alive" -lt 3 ]; then state=interrupted; break; fi
+    log "primitives"
+    $O primitives --cohort "$c" || { teardown "$vars"; exit 1; }
+    state=timeout
+    for i in $(seq 1 60); do  # up to 180 min
+      sleep 180
+      alive=$(aws ec2 describe-instances --filters "Name=tag:Project,Values=pqc-ec2" "Name=tag:Cohort,Values=$c" \
+              "Name=instance-state-name,Values=pending,running" --query 'length(Reservations[].Instances[])' --output text)
+      out=$($O status --cohort "$c" 2>&1)
+      n=$(grep -c "primitives\.done" <<<"$out"); f=$(grep -c "primitives\.failed" <<<"$out")
+      log "$c done=$n failed=$f alive=$alive"
+      if [ "$f" -gt 0 ]; then state=failed; break; fi
+      if [ "$n" -ge 3 ]; then state=done; break; fi
+      if [ "$alive" -lt 3 ]; then state=interrupted; break; fi
+    done
+    if [ $state != done ]; then
+      log "$c $state"; echo "$out"
+      $O fetch --cohort "$c" > /dev/null 2>&1
+      [ -d "data/raw/$c" ] && mv "data/raw/$c" "data/raw/$c-$state-$(date -u +%H%M)"
+      [ -d "manifests/$c" ] && mv "manifests/$c" "manifests/$c-$state-$(date -u +%H%M)"
+      teardown "$vars" || exit 1
+      if [ $state = interrupted ] && [ $round = 1 ]; then log "$c: Spot interruption, relaunching On-Demand in $az (v1.1 item 24)"; continue; fi
+      exit 1
+    fi
+    $O fetch --cohort "$c" > /dev/null || { teardown "$vars"; exit 1; }
+    teardown "$vars" || exit 1
+    break
   done
-  if [ $state != done ]; then
-    log "$c $state"; echo "$out"
-    $O fetch --cohort "$c" > /dev/null 2>&1
-    [ -d "data/raw/$c" ] && mv "data/raw/$c" "data/raw/$c-$state-$(date -u +%H%M)"
-    [ -d "manifests/$c" ] && mv "manifests/$c" "manifests/$c-$state-$(date -u +%H%M)"
-    teardown "$vars"; exit 1
-  fi
-  $O fetch --cohort "$c" > /dev/null || { teardown "$vars"; exit 1; }
-  teardown "$vars" || exit 1
   python3 -I analysis/pilot_gate.py --cohort "$c" > "out/$c-gate.txt" 2>&1 && log "$c gate GO" || { log "$c gate reported a CHECK or FAIL; continuing"; grep -E "CHECK|FAIL" "out/$c-gate.txt"; }
 done
 log "all requested cohorts done"
