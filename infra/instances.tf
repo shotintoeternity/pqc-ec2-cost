@@ -19,12 +19,13 @@ locals {
 resource "aws_instance" "host" {
   for_each = var.hosts
 
-  ami                                  = local.ami[local.arch[each.key]]
-  instance_type                        = each.value.type
-  subnet_id                            = aws_subnet.this.id
-  vpc_security_group_ids               = local.sgs[each.value.role]
-  iam_instance_profile                 = aws_iam_instance_profile.host.name
-  instance_initiated_shutdown_behavior = "terminate"
+  ami                    = local.ami[local.arch[each.key]]
+  instance_type          = each.value.type
+  subnet_id              = aws_subnet.this.id
+  vpc_security_group_ids = local.sgs[each.value.role]
+  iam_instance_profile   = aws_iam_instance_profile.host.name
+  # One-time Spot instances always terminate on OS shutdown, and AWS rejects setting the attribute for them.
+  instance_initiated_shutdown_behavior = var.spot ? null : "terminate"
   monitoring                           = false
 
   # Protocol v1.1 item 21: main-study cohorts run on one-time Spot (same hardware, lower price); results are still
