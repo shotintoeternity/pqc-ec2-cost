@@ -95,3 +95,13 @@ def host_cells(rows: Iterable[dict], mode: str = "throughput") -> dict:
             bad.add(key)
         acc[key].append(r["ops_per_s"])
     return {k: host_median(v) for k, v in acc.items() if k not in bad}
+
+
+# ---------- TLS ----------
+
+def qualifying_load(points: Sequence[dict], exclude_limited: bool = True):
+    """Highest offered load that met the target (tls_sweep summary points). With exclude_limited, points flagged
+    client- or network-limited do not count, since their pass/fail says nothing about the server. None if none qualify."""
+    ok = [p["rate"] for p in points
+          if p["passes"] and not (exclude_limited and (p.get("client_limited") or p.get("network_limited")))]
+    return max(ok) if ok else None

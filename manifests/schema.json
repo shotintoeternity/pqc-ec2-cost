@@ -14,7 +14,8 @@
     "sources",
     "builds",
     "ec2",
-    "pricing"
+    "pricing",
+    "kernel"
   ],
   "properties": {
     "schema_version": {
@@ -227,6 +228,26 @@
             "string",
             "null"
           ]
+        }
+      }
+    },
+    "kernel": {
+      "type": "object",
+      "required": [
+        "release",
+        "cmdline",
+        "vulnerabilities"
+      ],
+      "description": "CPU vulnerability mitigations differ by CPU (e.g. SRSO on Zen 4) and affect syscall-heavy workloads",
+      "properties": {
+        "vulnerabilities": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": {
+            "type": "string"
+          }
         }
       }
     }

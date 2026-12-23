@@ -93,6 +93,20 @@ def as_int(v):
         return None
 
 
+def kernel_info():
+    """CPU vulnerability mitigations and boot options: they differ by CPU and affect syscall-heavy work (TLS)."""
+    vul = {}
+    d = "/sys/devices/system/cpu/vulnerabilities"
+    if os.path.isdir(d):
+        for n in sorted(os.listdir(d)):
+            try:
+                vul[n] = open(os.path.join(d, n)).read().strip()
+            except OSError:
+                pass
+    cmdline = open("/proc/cmdline").read().strip() if os.path.exists("/proc/cmdline") else None
+    return {"release": platform.release(), "cmdline": cmdline, "vulnerabilities": vul or None}
+
+
 def cpu_info():
     info = {"model": None, "logical": os.cpu_count(), "flags_of_interest": []}
     if sys.platform == "darwin":
@@ -149,6 +163,7 @@ def main():
         "host": {"hostname": socket.gethostname(), "os": osr.get("PRETTY_NAME") or platform.platform(),
                  "kernel": platform.release(), "arch": platform.machine()},
         "cpu": cpu_info(),
+        "kernel": kernel_info(),
         "toolchain": {"cc": (sh("cc", "--version") or "").splitlines()[0:1], "python": platform.python_version()},
         "sources": {"upstream_commit_pinned": p.get("UPSTREAM_COMMIT"),
                     "upstream_commit_checked_out": sh("git", "-C", up, "rev-parse", "HEAD"),

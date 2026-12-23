@@ -48,6 +48,15 @@ class Replicates(unittest.TestCase):
         self.assertEqual(pc.ranking([0.5, 0.5, 0.5]), "inconclusive")                 # too few cohorts
 
 
+class Tls(unittest.TestCase):
+    def test_qualifying_load(self):
+        pts = [dict(rate=4000, passes=True), dict(rate=5000, passes=True, client_limited=True),
+               dict(rate=4500, passes=True), dict(rate=5500, passes=False)]
+        self.assertEqual(pc.qualifying_load(pts), 4500)                         # 5000 was client-limited
+        self.assertEqual(pc.qualifying_load(pts, exclude_limited=False), 5000)
+        self.assertIsNone(pc.qualifying_load([dict(rate=1000, passes=False)]))  # protocol: no qualifying load
+
+
 class Loading(unittest.TestCase):
     def test_host_cells_excludes_failed(self):
         hdr = ("run_id,timestamp_utc,host,lib,lib_version,fastpq_target,op,mode,workers,cpus,window,window_s,successes,"

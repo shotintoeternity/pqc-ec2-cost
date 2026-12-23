@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Run the primitive matrix on one host (protocol v1.1, Week 2 "Primitive runs").
 
-Throughput: 8 operations x 2 libraries x {1,4,8} workers, each 10 s warmup + 5 x 20 s windows (88 min).
-Latency:    8 operations x 2 libraries x 1 worker, separate instrumented runs (default 2 s + 3 x 10 s, ~9 min).
-Cell order is shuffled with a recorded seed (protocol: randomize workload order within hosts).
+Throughput: 12 operations x 2 libraries x {1,4,8} workers, each 10 s warmup + 5 x 20 s windows (132 min).
+Latency:    12 operations x 2 libraries x 1 worker, separate instrumented runs (2 s + 3 x 10 s, ~13 min).
+Cell order is shuffled with a recorded seed (protocol: randomize workload order within hosts). The *inputs* are the
+same in every cell: pqbench's default input seed is fixed and is not varied here (protocol v1.1 item 14).
 A correctness failure stops the run (exit code 3 from pqbench); the plan and progress are logged as JSON lines.
 
 Standard library only. Usage:
@@ -19,8 +20,10 @@ import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-OPS = ["mlkem768-keygen", "mlkem768-encaps", "mlkem768-decaps", "mldsa65-keygen",
-       "mldsa65-sign", "mldsa65-verify", "sha3-256-64", "sha3-256-4096"]
+OPS = ["mlkem768-keygen", "mlkem768-encaps", "mlkem768-decaps",
+       "mlkem768-encaps-prepared", "mlkem768-decaps-prepared", "mlkem768-keygen-decaps",
+       "mldsa65-keygen", "mldsa65-sign", "mldsa65-sign-prepared", "mldsa65-verify",
+       "sha3-256-64", "sha3-256-4096"]
 LIBS = ["fastpq", "openssl"]
 WORKERS = [1, 4, 8]
 
@@ -69,7 +72,7 @@ def main():
     for i, c in enumerate(cells):
         cmd = [a.bin, "--lib", c["lib"], "--op", c["op"], "--workers", str(c["workers"]),
                "--warmup", str(c["warmup"]), "--windows", str(c["windows"]), "--window", str(c["window"]),
-               "--seed", str(seed * 100 + i), "--run-id", a.run_id, "--out", a.out]
+               "--run-id", a.run_id, "--out", a.out]
         if c["mode"] == "latency":
             cmd.append("--latency")
         note(event="start", i=i, **c)

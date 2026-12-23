@@ -7,10 +7,12 @@ sysctl -q -w net.ipv4.ip_local_port_range="1024 65535" net.ipv4.tcp_tw_reuse=1 n
 ulimit -n 1048576
 RUN=$COHORT-$TARGET-via-$PQC_NAME
 python3 -I scripts/collect_manifest.py --run-id "$RUN" --role client > "manifests/$COHORT/$RUN.json"
+driver/host/ena_sampler.sh "$RAW/$RUN-ena-client.csv" & ENA=$!
+trap 'rc=$?; kill $ENA 2>/dev/null; (exit $rc); finish' EXIT  # keep the script's exit status for finish
 if [ "$MODE" = --probe ]; then
   python3 -I driver/tls_sweep.py --server-ip "$IP" --port "$PQC_TLS_PORT" --run-id "$RUN" --seed "$SEED" \
     --probe --out "$RAW/$RUN-tls-probe.csv" > "$RAW/$RUN-tls-probe.json"
 else
   python3 -I driver/tls_sweep.py --server-ip "$IP" --port "$PQC_TLS_PORT" --run-id "$RUN" --seed "$SEED" \
-    --loads "$MODE" --out "$RAW/$RUN-tls.csv"
+    --loads "$MODE" --out "$RAW/$RUN-tls.csv" --summary "$RAW/$RUN-tls-summary.json"
 fi

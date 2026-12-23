@@ -1,9 +1,10 @@
-# Copy to pilot.tfvars (gitignored) and set budget_email. Week 1 pilot: one host per family, 2 h each.
+# Copy to pilot.tfvars (gitignored) and set budget_email. Week 1 pilot: one host per family, 3.5 h each
+# (12-operation matrix ~145 min + boot/build ~12 min + TLS probes ~15 min, run one pair at a time).
 # The three pilot hosts carry both security groups so they can run the TLS smoke test against each other.
 budget_email = "you@example.com"
 cohort       = "pilot"
 hosts = {
-  c7g = { type = "c7g.2xlarge", role = "pilot", max_hours = 2 }
-  c7a = { type = "c7a.2xlarge", role = "pilot", max_hours = 2 }
-  c7i = { type = "c7i.2xlarge", role = "pilot", max_hours = 2 }
+  c7g = { type = "c7g.2xlarge", role = "pilot", max_hours = 3.5 }
+  c7a = { type = "c7a.2xlarge", role = "pilot", max_hours = 3.5 }
+  c7i = { type = "c7i.2xlarge", role = "pilot", max_hours = 3.5 }
 }

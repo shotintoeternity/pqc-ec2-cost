@@ -113,6 +113,9 @@ The problems are elsewhere:
 - [ ] TLS smoke test: negotiated group `X25519MLKEM768` is confirmed; pick five offered loads per group.
 - [ ] Freeze protocol and manifest. Tag the repo `protocol-frozen`.
 
+- [x] Validity review before the pilot (2026-12-23): fixed inputs, prepared-key and keygen-decaps operations, dense
+      TLS grid with refinement, ENA allowance counters, kernel mitigations in manifests. Protocol v1.1 items 14–19.
+
 ### Week 2 – Main measurement (16–24 h, about $30 AWS)
 - [ ] Five cohorts over three or more days, with matched windows and randomized workload order (seed recorded).
 - [ ] Teardown verification script after each cohort: no instances, volumes or EIPs left with the project tag.

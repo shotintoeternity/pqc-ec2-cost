@@ -14,7 +14,7 @@ snap refresh --hold=forever 2>/dev/null || true
 # 3. Packages: build tools and the AWS CLI (for S3 transfers).
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -q
-apt-get install -y -q --no-install-recommends build-essential python3 git curl ca-certificates perl
+apt-get install -y -q --no-install-recommends build-essential python3 git curl ca-certificates perl ethtool iproute2
 snap install aws-cli --classic
 AWS=/snap/bin/aws
 

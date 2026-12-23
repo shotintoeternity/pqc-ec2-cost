@@ -2,6 +2,10 @@
  *
  * One process runs one cell: (library, operation, worker count). Output is one CSV row per measured window.
  *
+ * Inputs: one fixed set (default --seed) of 16 keys and 512 items, identical in every cell (protocol v1.1 item 14).
+ * Operations: the encoded-key forms (D2), "-prepared" forms (key loaded once per worker outside the timer: fastpq
+ * prepared keys, OpenSSL EVP_PKEY imported once), and mlkem768-keygen-decaps (TLS client shape, key kept in memory).
+ *
  * Timer boundary (protocol v1.1, D2 "encoded keys"):
  *   - Inputs are pre-generated pools of synthetic data (SplitMix64; NOT a CSPRNG). Entropy is outside the timer for both
  *     libraries: fastpq takes seeds/m/rnd as arguments; OpenSSL receives the same bytes as the "seed", "ikme" and
@@ -50,15 +54,34 @@
 #define MAXWIN 64
 #define MSG_DSA 1024
 #define MSG_SHA_MAX 4096
-#define HBITS 6 /* sub-buckets per power of two = 64 */
+#define NKEYS 16 /* distinct keys; items cycle through them */
+#define HBITS 6  /* sub-buckets per power of two = 64 */
 #define HBUCKETS (64 * (1 << HBITS))
+#define DEFAULT_INPUT_SEED 20261223ULL
 
 enum lib { LIB_FASTPQ, LIB_OPENSSL };
-enum op { KEM_KEYGEN, KEM_ENCAPS, KEM_DECAPS, DSA_KEYGEN, DSA_SIGN, DSA_VERIFY, SHA3_64, SHA3_4K, NOPS };
-static const char *op_names[NOPS] = {"mlkem768-keygen", "mlkem768-encaps", "mlkem768-decaps", "mldsa65-keygen",
-                                     "mldsa65-sign",    "mldsa65-verify",  "sha3-256-64",     "sha3-256-4096"};
+enum op {
+  KEM_KEYGEN,
+  KEM_ENCAPS,
+  KEM_DECAPS,
+  KEM_ENCAPS_P,
+  KEM_DECAPS_P,
+  KEM_KGDEC,
+  DSA_KEYGEN,
+  DSA_SIGN,
+  DSA_SIGN_P,
+  DSA_VERIFY,
+  SHA3_64,
+  SHA3_4K,
+  NOPS
+};
+static const char *op_names[NOPS] = {
+    "mlkem768-keygen", "mlkem768-encaps", "mlkem768-decaps", "mlkem768-encaps-prepared", "mlkem768-decaps-prepared",
+    "mlkem768-keygen-decaps", "mldsa65-keygen", "mldsa65-sign", "mldsa65-sign-prepared", "mldsa65-verify",
+    "sha3-256-64", "sha3-256-4096"};
 enum { EK = FASTPQ_MLKEM768_EK, DK = FASTPQ_MLKEM768_DK, CT = FASTPQ_MLKEM768_CT };
 enum { PK = FASTPQ_MLDSA65_PK, SK = FASTPQ_MLDSA65_SK, SIG = FASTPQ_MLDSA65_SIG };
+static int is_kem(enum op o) { return o <= KEM_KGDEC; }
 
 /* ---------- configuration ---------- */
 static struct {
@@ -68,11 +91,16 @@ static struct {
   double warmup, window;
   uint64_t seed;
   const char *cpus, *out, *run_id, *pin;
-} cfg = {.workers = 1, .windows = 5, .pool = 64, .warmup = 10, .window = 20, .seed = 1, .pin = "cores", .run_id = ""};
+} cfg = {.workers = 1, .windows = 5, .pool = 512, .warmup = 10, .window = 20, .seed = DEFAULT_INPUT_SEED, .pin = "cores",
+         .run_id = ""};
 
 static unsigned fq_cpu;
 
-/* ---------- synthetic input pool ---------- */
+/* ---------- synthetic inputs ----------
+ * One input set per process, generated from --seed (default fixed), so every cell of the study (library, operation,
+ * worker count, family, cohort) processes exactly the same keys, messages, randomness and ciphertexts. This matters for
+ * ML-DSA signing, whose rejection loop makes the time depend on the inputs. All workers share the set and start at
+ * different offsets. */
 static uint64_t splitmix(uint64_t *s) {
   uint64_t z = (*s += 0x9e3779b97f4a7c15ULL);
   z = (z ^ (z >> 30)) * 0xbf58476d1ce4e5b9ULL;
@@ -80,20 +108,25 @@ static uint64_t splitmix(uint64_t *s) {
   return z ^ (z >> 31);
 }
 static void fill(uint64_t *s, uint8_t *p, size_t n) {
-  for (size_t i = 0; i < n; i++) {
-    if (i % 8 == 0) {
-      uint64_t v = splitmix(s);
-      memcpy(p + i, &v, n - i < 8 ? n - i : 8);
-    }
+  for (size_t i = 0; i < n; i += 8) {
+    uint64_t v = splitmix(s);
+    memcpy(p + i, &v, n - i < 8 ? n - i : 8);
   }
 }
 
 typedef struct {
-  /* inputs */
-  uint8_t kseed[64], m[32], dseed[32], rnd[32], msg[MSG_SHA_MAX];
-  /* expected values (computed by fastpq at setup) */
-  uint8_t ek[EK], dk[DK], ct[CT], ss[32], pk[PK], sk[SK], sig[SIG], h64[32], h4k[32];
+  uint8_t kseed[64], dseed[32];             /* inputs to key generation */
+  uint8_t ek[EK], dk[DK], pk[PK], sk[SK];   /* encoded keys (expected keygen outputs) */
+} keyset;
+
+typedef struct {
+  int k;                                    /* key index */
+  uint8_t m[32], rnd[32], msg[MSG_SHA_MAX]; /* inputs */
+  uint8_t ct[CT], ss[32], sig[SIG], h64[32], h4k[32]; /* expected outputs, for key k */
 } item;
+
+static keyset KEYS[NKEYS];
+static item *ITEMS;
 
 /* per-worker state; padded so counters do not share cache lines */
 typedef struct {
@@ -101,9 +134,13 @@ typedef struct {
   char pad[128 - 2 * sizeof(uint64_t)];
   int id, cpu;
   pthread_t th;
-  item *pool;
   /* scratch outputs (consumed by the post-run check, so the compiler cannot drop the calls) */
   uint8_t o_ek[EK], o_dk[DK], o_ct[CT], o_ss[32], o_pk[PK], o_sk[SK], o_sig[SIG], o_h[32];
+  /* prepared keys, made once per worker outside timing (only for the *-prepared and keygen-decaps operations) */
+  fastpq_mlkem768_ek *fq_ek;
+  fastpq_mlkem768_dk *fq_dk, *fq_tmp;
+  fastpq_mldsa65_signer *fq_sk;
+  EVP_PKEY *os_ek[NKEYS], *os_dk[NKEYS], *os_sk[NKEYS];
   /* OpenSSL per-worker objects */
   EVP_PKEY_CTX *gen, *imp;
   EVP_SIGNATURE *sa;
@@ -121,8 +158,15 @@ static struct timespec t_measure0; /* start of first measured window (latency mo
 /* ---------- OpenSSL ---------- */
 static OSSL_PROVIDER *prov;
 #define OCT(k, p, n) OSSL_PARAM_octet_string(k, (void *)(p), n)
-static const char *alg_name(void) { return cfg.op <= KEM_DECAPS ? "ML-KEM-768" : "ML-DSA-65"; }
+static const char *alg_name(void) { return is_kem(cfg.op) ? "ML-KEM-768" : "ML-DSA-65"; }
 
+static EVP_PKEY *ossl_import(worker *w, int priv, const uint8_t *p, size_t n) {
+  OSSL_PARAM q[] = {OCT(priv ? "priv" : "pub", p, n), OSSL_PARAM_END};
+  EVP_PKEY *k = NULL;
+  if (EVP_PKEY_fromdata(w->imp, &k, priv ? EVP_PKEY_KEYPAIR : EVP_PKEY_PUBLIC_KEY, q) <= 0)
+    return NULL;
+  return k;
+}
 static int ossl_setup(worker *w) {
   if (cfg.op >= SHA3_64) {
     w->md = EVP_MD_fetch(NULL, "SHA3-256", NULL);
@@ -133,16 +177,40 @@ static int ossl_setup(worker *w) {
   w->imp = EVP_PKEY_CTX_new_from_name(NULL, alg_name(), NULL);
   if (!w->gen || !w->imp || EVP_PKEY_keygen_init(w->gen) <= 0 || EVP_PKEY_fromdata_init(w->imp) <= 0)
     return 0;
-  if (cfg.op >= DSA_KEYGEN && !(w->sa = EVP_SIGNATURE_fetch(NULL, "ML-DSA-65", NULL)))
+  if (!is_kem(cfg.op) && !(w->sa = EVP_SIGNATURE_fetch(NULL, "ML-DSA-65", NULL)))
     return 0;
+  /* prepared keys: one EVP_PKEY per key per worker (no sharing, so no refcount contention between workers) */
+  for (int k = 0; k < NKEYS; k++) {
+    if (cfg.op == KEM_ENCAPS_P && !(w->os_ek[k] = ossl_import(w, 0, KEYS[k].ek, EK)))
+      return 0;
+    if (cfg.op == KEM_DECAPS_P && !(w->os_dk[k] = ossl_import(w, 1, KEYS[k].dk, DK)))
+      return 0;
+    if (cfg.op == DSA_SIGN_P && !(w->os_sk[k] = ossl_import(w, 1, KEYS[k].sk, SK)))
+      return 0;
+  }
   return 1;
 }
-static EVP_PKEY *ossl_import(worker *w, int priv, const uint8_t *p, size_t n) {
-  OSSL_PARAM q[] = {OCT(priv ? "priv" : "pub", p, n), OSSL_PARAM_END};
-  EVP_PKEY *k = NULL;
-  if (EVP_PKEY_fromdata(w->imp, &k, priv ? EVP_PKEY_KEYPAIR : EVP_PKEY_PUBLIC_KEY, q) <= 0)
-    return NULL;
-  return k;
+static int fq_setup(worker *w) {
+  if (cfg.op == KEM_ENCAPS_P) {
+    w->fq_ek = aligned_alloc(64, sizeof(fastpq_mlkem768_ek) * NKEYS);
+    for (int k = 0; k < NKEYS; k++)
+      if (!w->fq_ek || !fastpq_mlkem768_prepare_ek(fq_cpu, &w->fq_ek[k], KEYS[k].ek))
+        return 0;
+  } else if (cfg.op == KEM_DECAPS_P) {
+    w->fq_dk = aligned_alloc(64, sizeof(fastpq_mlkem768_dk) * NKEYS);
+    for (int k = 0; k < NKEYS; k++)
+      if (!w->fq_dk || !fastpq_mlkem768_prepare_dk(fq_cpu, &w->fq_dk[k], KEYS[k].dk))
+        return 0;
+  } else if (cfg.op == DSA_SIGN_P) {
+    w->fq_sk = aligned_alloc(64, sizeof(fastpq_mldsa65_signer) * NKEYS);
+    for (int k = 0; k < NKEYS; k++)
+      if (!w->fq_sk || !fastpq_mldsa65_prepare_sk(fq_cpu, &w->fq_sk[k], KEYS[k].sk))
+        return 0;
+  } else if (cfg.op == KEM_KGDEC) {
+    w->fq_tmp = aligned_alloc(64, sizeof(fastpq_mlkem768_dk));
+    return w->fq_tmp != NULL;
+  }
+  return 1;
 }
 static int ossl_keygen(worker *w, const uint8_t *seed, size_t sl, uint8_t *pub, size_t pl, uint8_t *prv, size_t kl) {
   OSSL_PARAM q[] = {OCT("seed", seed, sl), OSSL_PARAM_END};
@@ -156,50 +224,65 @@ static int ossl_keygen(worker *w, const uint8_t *seed, size_t sl, uint8_t *pub, 
   return r;
 }
 static int ossl_op(worker *w, const item *it) {
-  EVP_PKEY *k = NULL;
+  const keyset *K = &KEYS[it->k];
+  EVP_PKEY *k = NULL, *own = NULL; /* own: freed here; prepared keys are not */
   EVP_PKEY_CTX *x = NULL;
   int r = 0;
-  size_t l1, l2;
+  size_t l1 = CT, l2 = 32;
   switch (cfg.op) {
   case KEM_KEYGEN:
-    return ossl_keygen(w, it->kseed, 64, w->o_ek, EK, w->o_dk, DK);
+    return ossl_keygen(w, K->kseed, 64, w->o_ek, EK, w->o_dk, DK);
   case DSA_KEYGEN:
-    return ossl_keygen(w, it->dseed, 32, w->o_pk, PK, w->o_sk, SK);
-  case KEM_ENCAPS: {
+    return ossl_keygen(w, K->dseed, 32, w->o_pk, PK, w->o_sk, SK);
+  case KEM_ENCAPS:
+  case KEM_ENCAPS_P: {
     OSSL_PARAM q[] = {OCT("ikme", it->m, 32), OSSL_PARAM_END};
-    l1 = CT, l2 = 32;
-    r = (k = ossl_import(w, 0, it->ek, EK)) && (x = EVP_PKEY_CTX_new_from_pkey(NULL, k, NULL)) &&
-        EVP_PKEY_encapsulate_init(x, q) > 0 && EVP_PKEY_encapsulate(x, w->o_ct, &l1, w->o_ss, &l2) > 0;
+    k = cfg.op == KEM_ENCAPS ? (own = ossl_import(w, 0, K->ek, EK)) : w->os_ek[it->k];
+    r = k && (x = EVP_PKEY_CTX_new_from_pkey(NULL, k, NULL)) && EVP_PKEY_encapsulate_init(x, q) > 0 &&
+        EVP_PKEY_encapsulate(x, w->o_ct, &l1, w->o_ss, &l2) > 0;
     break;
   }
   case KEM_DECAPS:
-    l2 = 32;
-    r = (k = ossl_import(w, 1, it->dk, DK)) && (x = EVP_PKEY_CTX_new_from_pkey(NULL, k, NULL)) &&
-        EVP_PKEY_decapsulate_init(x, NULL) > 0 && EVP_PKEY_decapsulate(x, w->o_ss, &l2, it->ct, CT) > 0;
+  case KEM_DECAPS_P:
+    k = cfg.op == KEM_DECAPS ? (own = ossl_import(w, 1, K->dk, DK)) : w->os_dk[it->k];
+    r = k && (x = EVP_PKEY_CTX_new_from_pkey(NULL, k, NULL)) && EVP_PKEY_decapsulate_init(x, NULL) > 0 &&
+        EVP_PKEY_decapsulate(x, w->o_ss, &l2, it->ct, CT) > 0;
     break;
-  case DSA_SIGN: {
+  case KEM_KGDEC: { /* TLS client shape: generate, export the public key, decapsulate with the in-memory key */
+    OSSL_PARAM q[] = {OCT("seed", K->kseed, 64), OSSL_PARAM_END};
+    r = EVP_PKEY_CTX_set_params(w->gen, q) > 0 && EVP_PKEY_generate(w->gen, &own) > 0;
+    if (r) {
+      OSSL_PARAM g[] = {OCT("pub", w->o_ek, EK), OSSL_PARAM_END};
+      r = EVP_PKEY_get_params(own, g) > 0 && (x = EVP_PKEY_CTX_new_from_pkey(NULL, own, NULL)) &&
+          EVP_PKEY_decapsulate_init(x, NULL) > 0 && EVP_PKEY_decapsulate(x, w->o_ss, &l2, it->ct, CT) > 0;
+    }
+    break;
+  }
+  case DSA_SIGN:
+  case DSA_SIGN_P: {
     OSSL_PARAM q[] = {OCT("test-entropy", it->rnd, 32), OSSL_PARAM_END};
     l1 = SIG;
-    r = (k = ossl_import(w, 1, it->sk, SK)) && (x = EVP_PKEY_CTX_new_from_pkey(NULL, k, NULL)) &&
-        EVP_PKEY_sign_message_init(x, w->sa, q) > 0 && EVP_PKEY_sign(x, w->o_sig, &l1, it->msg, MSG_DSA) > 0;
+    k = cfg.op == DSA_SIGN ? (own = ossl_import(w, 1, K->sk, SK)) : w->os_sk[it->k];
+    r = k && (x = EVP_PKEY_CTX_new_from_pkey(NULL, k, NULL)) && EVP_PKEY_sign_message_init(x, w->sa, q) > 0 &&
+        EVP_PKEY_sign(x, w->o_sig, &l1, it->msg, MSG_DSA) > 0;
     break;
   }
   case DSA_VERIFY:
-    r = (k = ossl_import(w, 0, it->pk, PK)) && (x = EVP_PKEY_CTX_new_from_pkey(NULL, k, NULL)) &&
+    r = (own = ossl_import(w, 0, K->pk, PK)) && (x = EVP_PKEY_CTX_new_from_pkey(NULL, own, NULL)) &&
         EVP_PKEY_verify_message_init(x, w->sa, NULL) > 0 && EVP_PKEY_verify(x, it->sig, SIG, it->msg, MSG_DSA) == 1;
     break;
   case SHA3_64:
   case SHA3_4K: {
     unsigned n = 32;
-    r = EVP_DigestInit_ex2(w->mdc, w->md, NULL) > 0 &&
-        EVP_DigestUpdate(w->mdc, it->msg, cfg.op == SHA3_64 ? 64 : 4096) > 0 && EVP_DigestFinal_ex(w->mdc, w->o_h, &n) > 0;
-    return r;
+    return EVP_DigestInit_ex2(w->mdc, w->md, NULL) > 0 &&
+           EVP_DigestUpdate(w->mdc, it->msg, cfg.op == SHA3_64 ? 64 : 4096) > 0 &&
+           EVP_DigestFinal_ex(w->mdc, w->o_h, &n) > 0;
   }
   default:
     break;
   }
   EVP_PKEY_CTX_free(x);
-  EVP_PKEY_free(k);
+  EVP_PKEY_free(own);
   if (!r)
     ERR_clear_error();
   return r;
@@ -207,21 +290,31 @@ static int ossl_op(worker *w, const item *it) {
 
 /* ---------- fastpq ---------- */
 static int fq_op(worker *w, const item *it) {
+  const keyset *K = &KEYS[it->k];
   fastpq_sha3 h;
   switch (cfg.op) {
   case KEM_KEYGEN:
-    fastpq_mlkem768_keygen(fq_cpu, w->o_ek, w->o_dk, it->kseed);
+    fastpq_mlkem768_keygen(fq_cpu, w->o_ek, w->o_dk, K->kseed);
     return 1;
   case KEM_ENCAPS:
-    return fastpq_mlkem768_encaps(fq_cpu, w->o_ct, w->o_ss, it->ek, it->m);
+    return fastpq_mlkem768_encaps(fq_cpu, w->o_ct, w->o_ss, K->ek, it->m);
   case KEM_DECAPS:
-    return fastpq_mlkem768_decaps(fq_cpu, w->o_ss, it->ct, it->dk);
+    return fastpq_mlkem768_decaps(fq_cpu, w->o_ss, it->ct, K->dk);
+  case KEM_ENCAPS_P:
+    return fastpq_mlkem768_encaps_prepared(w->o_ct, w->o_ss, &w->fq_ek[it->k], it->m);
+  case KEM_DECAPS_P:
+    return fastpq_mlkem768_decaps_prepared(w->o_ss, it->ct, &w->fq_dk[it->k]);
+  case KEM_KGDEC: /* TLS client shape: key generated into its prepared (in-memory) form, then used once */
+    fastpq_mlkem768_keygen_prepared(fq_cpu, w->o_ek, w->fq_tmp, K->kseed);
+    return fastpq_mlkem768_decaps_prepared(w->o_ss, it->ct, w->fq_tmp);
   case DSA_KEYGEN:
-    return fastpq_mldsa65_keygen(fq_cpu, w->o_pk, w->o_sk, it->dseed);
+    return fastpq_mldsa65_keygen(fq_cpu, w->o_pk, w->o_sk, K->dseed);
   case DSA_SIGN:
-    return fastpq_mldsa65_sign(fq_cpu, w->o_sig, it->sk, it->msg, MSG_DSA, NULL, 0, it->rnd);
+    return fastpq_mldsa65_sign(fq_cpu, w->o_sig, K->sk, it->msg, MSG_DSA, NULL, 0, it->rnd);
+  case DSA_SIGN_P:
+    return fastpq_mldsa65_sign_prepared(w->o_sig, &w->fq_sk[it->k], it->msg, MSG_DSA, NULL, 0, it->rnd);
   case DSA_VERIFY:
-    return fastpq_mldsa65_verify(fq_cpu, it->pk, it->sig, it->msg, MSG_DSA, NULL, 0);
+    return fastpq_mldsa65_verify(fq_cpu, K->pk, it->sig, it->msg, MSG_DSA, NULL, 0);
   case SHA3_64:
   case SHA3_4K:
     fastpq_sha3_256_init(fq_cpu, &h);
@@ -237,16 +330,22 @@ static inline int do_op(worker *w, const item *it) { return cfg.lib == LIB_FASTP
 
 /* compare scratch output of the last do_op with the expected value */
 static int matches(worker *w, const item *it) {
+  const keyset *K = &KEYS[it->k];
   switch (cfg.op) {
   case KEM_KEYGEN:
-    return !memcmp(w->o_ek, it->ek, EK) && !memcmp(w->o_dk, it->dk, DK);
+    return !memcmp(w->o_ek, K->ek, EK) && !memcmp(w->o_dk, K->dk, DK);
   case KEM_ENCAPS:
+  case KEM_ENCAPS_P:
     return !memcmp(w->o_ct, it->ct, CT) && !memcmp(w->o_ss, it->ss, 32);
   case KEM_DECAPS:
+  case KEM_DECAPS_P:
     return !memcmp(w->o_ss, it->ss, 32);
+  case KEM_KGDEC:
+    return !memcmp(w->o_ek, K->ek, EK) && !memcmp(w->o_ss, it->ss, 32);
   case DSA_KEYGEN:
-    return !memcmp(w->o_pk, it->pk, PK) && !memcmp(w->o_sk, it->sk, SK);
+    return !memcmp(w->o_pk, K->pk, PK) && !memcmp(w->o_sk, K->sk, SK);
   case DSA_SIGN:
+  case DSA_SIGN_P:
     return !memcmp(w->o_sig, it->sig, SIG);
   case DSA_VERIFY:
     return 1; /* do_op already required a return value of 1 */
@@ -259,22 +358,27 @@ static int matches(worker *w, const item *it) {
   }
 }
 
-/* ---------- pool generation (outside all timing) ---------- */
-static int make_pool(item *pool, int n, uint64_t seed) {
+/* ---------- input generation (outside all timing; expected values from fastpq) ---------- */
+static int make_inputs(int n, uint64_t seed) {
+  uint64_t s = seed;
+  for (int k = 0; k < NKEYS; k++) {
+    keyset *K = &KEYS[k];
+    fill(&s, K->kseed, 64), fill(&s, K->dseed, 32);
+    fastpq_mlkem768_keygen(fq_cpu, K->ek, K->dk, K->kseed);
+    if (!fastpq_mldsa65_keygen(fq_cpu, K->pk, K->sk, K->dseed))
+      return 0;
+  }
   for (int i = 0; i < n; i++) {
-    item *it = &pool[i];
-    uint64_t s = seed * 0x100000001b3ULL + (uint64_t)i;
-    fill(&s, it->kseed, 64), fill(&s, it->m, 32), fill(&s, it->dseed, 32), fill(&s, it->rnd, 32);
-    fill(&s, it->msg, MSG_SHA_MAX);
-    fastpq_mlkem768_keygen(fq_cpu, it->ek, it->dk, it->kseed);
-    if (!fastpq_mlkem768_encaps(fq_cpu, it->ct, it->ss, it->ek, it->m))
-      return 0;
+    item *it = &ITEMS[i];
+    const keyset *K = &KEYS[i % NKEYS];
+    it->k = i % NKEYS;
+    fill(&s, it->m, 32), fill(&s, it->rnd, 32), fill(&s, it->msg, MSG_SHA_MAX);
     uint8_t chk[32];
-    if (!fastpq_mlkem768_decaps(fq_cpu, chk, it->ct, it->dk) || memcmp(chk, it->ss, 32))
+    if (!fastpq_mlkem768_encaps(fq_cpu, it->ct, it->ss, K->ek, it->m) ||
+        !fastpq_mlkem768_decaps(fq_cpu, chk, it->ct, K->dk) || memcmp(chk, it->ss, 32))
       return 0;
-    if (!fastpq_mldsa65_keygen(fq_cpu, it->pk, it->sk, it->dseed) ||
-        !fastpq_mldsa65_sign(fq_cpu, it->sig, it->sk, it->msg, MSG_DSA, NULL, 0, it->rnd) ||
-        !fastpq_mldsa65_verify(fq_cpu, it->pk, it->sig, it->msg, MSG_DSA, NULL, 0))
+    if (!fastpq_mldsa65_sign(fq_cpu, it->sig, K->sk, it->msg, MSG_DSA, NULL, 0, it->rnd) ||
+        !fastpq_mldsa65_verify(fq_cpu, K->pk, it->sig, it->msg, MSG_DSA, NULL, 0))
       return 0;
     fastpq_sha3 h;
     fastpq_sha3_256_init(fq_cpu, &h), fastpq_sha3_absorb(&h, it->msg, 64), fastpq_sha3_squeeze(&h, it->h64, 32);
@@ -351,18 +455,18 @@ static void pin_self(int cpu) {
 static void *run_worker(void *arg) {
   worker *w = arg;
   pin_self(w->cpu);
-  if (cfg.lib == LIB_OPENSSL && !ossl_setup(w)) {
-    fprintf(stderr, "worker %d: OpenSSL setup failed\n", w->id);
+  if (cfg.lib == LIB_OPENSSL ? !ossl_setup(w) : !fq_setup(w)) {
+    fprintf(stderr, "worker %d: setup failed\n", w->id);
     ERR_print_errors_fp(stderr);
     exit(2);
   }
   while (!atomic_load(&go))
     ;
-  unsigned n = (unsigned)cfg.pool, i = (unsigned)w->id % n;
+  unsigned n = (unsigned)cfg.pool, i = (unsigned)((uint64_t)w->id * n / (unsigned)cfg.workers);
   uint64_t ok = 0, fail = 0;
   if (!cfg.latency) {
     while (!atomic_load_explicit(&stop, memory_order_relaxed)) {
-      if (do_op(w, &w->pool[i]))
+      if (do_op(w, &ITEMS[i]))
         ok++;
       else
         fail++;
@@ -376,7 +480,7 @@ static void *run_worker(void *arg) {
     uint64_t wl = (uint64_t)(cfg.window * 1e9);
     while (!atomic_load_explicit(&stop, memory_order_relaxed)) {
       uint64_t a = now_ns();
-      int r = do_op(w, &w->pool[i]);
+      int r = do_op(w, &ITEMS[i]);
       uint64_t b = now_ns();
       if (r)
         ok++;
@@ -395,7 +499,7 @@ static void *run_worker(void *arg) {
   }
   /* correctness check, outside timing */
   for (unsigned j = 0; j < n; j++)
-    if (!do_op(w, &w->pool[j]) || !matches(w, &w->pool[j]))
+    if (!do_op(w, &ITEMS[j]) || !matches(w, &ITEMS[j]))
       w->check_fail++;
   return NULL;
 }
@@ -496,7 +600,7 @@ static void assign_cpus(int *cpu) {
 static void usage(void) {
   fprintf(stderr,
           "usage: pqbench --lib fastpq|openssl --op OP [--workers N] [--warmup S] [--windows K] [--window S]\n"
-          "               [--latency] [--pool N] [--seed X] [--pin cores|none] [--cpus a,b,..] [--run-id ID]\n"
+          "               [--latency] [--pool N (input items, default 512)] [--seed X (input set; keep default)] [--pin cores|none] [--cpus a,b,..] [--run-id ID]\n"
           "               [--out file.csv] [--list] [--header]\n");
   exit(1);
 }
@@ -561,18 +665,18 @@ int main(int argc, char **argv) {
     }
   }
 
-  /* pools: one per worker, distinct seeds, generated before any timing */
+  /* one shared input set, identical in every cell (see "synthetic inputs") */
+  ITEMS = aligned_alloc(64, (sizeof(item) * (size_t)cfg.pool + 63) & ~(size_t)63);
+  if (!ITEMS || !make_inputs(cfg.pool, cfg.seed)) {
+    fprintf(stderr, "input generation failed\n");
+    return 2;
+  }
   W = aligned_alloc(128, sizeof(worker) * (size_t)cfg.workers);
   memset(W, 0, sizeof(worker) * (size_t)cfg.workers);
   int cpus[MAXW];
   assign_cpus(cpus);
   for (int i = 0; i < cfg.workers; i++) {
     W[i].id = i, W[i].cpu = cpus[i];
-    W[i].pool = aligned_alloc(64, (sizeof(item) * (size_t)cfg.pool + 63) & ~(size_t)63);
-    if (!W[i].pool || !make_pool(W[i].pool, cfg.pool, cfg.seed * 1000003ULL + (uint64_t)i)) {
-      fprintf(stderr, "pool generation failed\n");
-      return 2;
-    }
     if (cfg.latency)
       W[i].hist = calloc((size_t)cfg.windows * HBUCKETS, sizeof(uint64_t));
   }
