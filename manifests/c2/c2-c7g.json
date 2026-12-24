@@ -1,0 +1,138 @@
+{
+  "schema_version": 1,
+  "run_id": "c2-c7g",
+  "role": "server",
+  "collected_utc": "2026-12-23T21:38:03Z",
+  "host": {
+    "hostname": "ip-10-42-1-164",
+    "os": "Ubuntu 24.04.5 LTS",
+    "kernel": "7.0.0-1021-aws",
+    "arch": "aarch64"
+  },
+  "cpu": {
+    "model": "Neoverse-V1",
+    "logical": 8,
+    "flags_of_interest": [
+      "asimd",
+      "dit",
+      "sha3",
+      "sha512"
+    ],
+    "threads_per_core": 1,
+    "cores_per_socket": 8,
+    "sockets": 1,
+    "topology": [
+      {
+        "cpu": 0,
+        "core_id": 0,
+        "package": 60,
+        "siblings": "0"
+      },
+      {
+        "cpu": 1,
+        "core_id": 1,
+        "package": 60,
+        "siblings": "1"
+      },
+      {
+        "cpu": 2,
+        "core_id": 2,
+        "package": 60,
+        "siblings": "2"
+      },
+      {
+        "cpu": 3,
+        "core_id": 3,
+        "package": 60,
+        "siblings": "3"
+      },
+      {
+        "cpu": 4,
+        "core_id": 4,
+        "package": 60,
+        "siblings": "4"
+      },
+      {
+        "cpu": 5,
+        "core_id": 5,
+        "package": 60,
+        "siblings": "5"
+      },
+      {
+        "cpu": 6,
+        "core_id": 6,
+        "package": 60,
+        "siblings": "6"
+      },
+      {
+        "cpu": 7,
+        "core_id": 7,
+        "package": 60,
+        "siblings": "7"
+      }
+    ]
+  },
+  "kernel": {
+    "release": "7.0.0-1021-aws",
+    "cmdline": "BOOT_IMAGE=/vmlinuz-7.0.0-1021-aws root=PARTUUID=6b8ba4f9-a0f0-4473-8870-5cad841e36c4 ro console=tty1 console=ttyS0 nvme_core.io_timeout=4294967295 panic=-1",
+    "vulnerabilities": {
+      "gather_data_sampling": "Not affected",
+      "ghostwrite": "Not affected",
+      "indirect_target_selection": "Not affected",
+      "itlb_multihit": "Not affected",
+      "l1tf": "Not affected",
+      "mds": "Not affected",
+      "meltdown": "Not affected",
+      "mmio_stale_data": "Not affected",
+      "old_microcode": "Not affected",
+      "reg_file_data_sampling": "Not affected",
+      "retbleed": "Not affected",
+      "spec_rstack_overflow": "Not affected",
+      "spec_store_bypass": "Mitigation: Speculative Store Bypass disabled via prctl",
+      "spectre_v1": "Mitigation: __user pointer sanitization",
+      "spectre_v2": "Mitigation: CSV2, BHB",
+      "srbds": "Not affected",
+      "tsa": "Not affected",
+      "tsx_async_abort": "Not affected",
+      "vmscape": "Not affected"
+    }
+  },
+  "toolchain": {
+    "cc": [
+      "cc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0"
+    ],
+    "python": "3.12.3"
+  },
+  "sources": {
+    "upstream_commit_pinned": "a9d52cd52f439085d5bcb306a8c318cd258878e9",
+    "upstream_commit_checked_out": "",
+    "openssl_version": "3.5.9",
+    "openssl_sha256": "603f5602e2eef00d77fbd429d34dcd5822bb301757a1bc9cdb24c670f1eb859a",
+    "study_commit": "e25d7e10b253be3ac584345108f9978c08268b1d",
+    "study_dirty": false,
+    "study_source": "archive"
+  },
+  "builds": {
+    "fastpq_cflags": "-O2 (upstream Makefile default)",
+    "fastpq_target_observed": "sha3",
+    "openssl_flags": [
+      "CC=$(CROSS_COMPILE)gcc",
+      "CFLAGS=-Wall -O3 -fPIC -ffunction-sections",
+      "CNF_CFLAGS=-pthread -Wa,--noexecstack"
+    ]
+  },
+  "ec2": {
+    "instance_type": "c7g.2xlarge",
+    "instance_id": "i-0f7a0070553b0c136",
+    "ami_id": "ami-050145456d4dd0a15",
+    "az": "us-east-1b",
+    "az_id": "use1-az2",
+    "region": "us-east-1",
+    "lifecycle": "on-demand"
+  },
+  "pricing": {
+    "usd_per_hour": 0.29,
+    "checked": "2026-12-23",
+    "basis": "Linux On-Demand, shared tenancy"
+  }
+}

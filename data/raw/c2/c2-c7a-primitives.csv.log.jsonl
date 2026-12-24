@@ -1,0 +1,194 @@
+{"event": "plan", "run_id": "c2-c7a", "seed": 1798061877, "cells": 96, "est_seconds": 8688, "t": "2026-12-23T21:37:58Z"}
+{"event": "start", "i": 0, "lib": "fastpq", "op": "mlkem768-encaps", "workers": 4, "mode": "throughput", "warmup": 10, "windows": 5, "window": 20, "t": "2026-12-23T21:37:58Z"}
+{"event": "end", "i": 0, "rc": 0, "stderr": "", "t": "2026-12-23T21:39:49Z"}
+{"event": "start", "i": 1, "lib": "openssl", "op": "mlkem768-decaps-prepared", "workers": 4, "mode": "throughput", "warmup": 10, "windows": 5, "window": 20, "t": "2026-12-23T21:39:49Z"}
+{"event": "end", "i": 1, "rc": 0, "stderr": "", "t": "2026-12-23T21:41:39Z"}
+{"event": "start", "i": 2, "lib": "fastpq", "op": "sha3-256-4096", "workers": 8, "mode": "throughput", "warmup": 10, "windows": 5, "window": 20, "t": "2026-12-23T21:41:39Z"}
+{"event": "end", "i": 2, "rc": 0, "stderr": "", "t": "2026-12-23T21:43:29Z"}
+{"event": "start", "i": 3, "lib": "openssl", "op": "mldsa65-keygen", "workers": 8, "mode": "throughput", "warmup": 10, "windows": 5, "window": 20, "t": "2026-12-23T21:43:29Z"}
+{"event": "end", "i": 3, "rc": 0, "stderr": "", "t": "2026-12-23T21:45:20Z"}
+{"event": "start", "i": 4, "lib": "fastpq", "op": "mlkem768-encaps", "workers": 8, "mode": "throughput", "warmup": 10, "windows": 5, "window": 20, "t": "2026-12-23T21:45:20Z"}
+{"event": "end", "i": 4, "rc": 0, "stderr": "", "t": "2026-12-23T21:47:10Z"}
+{"event": "start", "i": 5, "lib": "openssl", "op": "mlkem768-decaps", "workers": 8, "mode": "throughput", "warmup": 10, "windows": 5, "window": 20, "t": "2026-12-23T21:47:10Z"}
+{"event": "end", "i": 5, "rc": 0, "stderr": "", "t": "2026-12-23T21:49:00Z"}
+{"event": "start", "i": 6, "lib": "fastpq", "op": "mlkem768-keygen-decaps", "workers": 8, "mode": "throughput", "warmup": 10, "windows": 5, "window": 20, "t": "2026-12-23T21:49:00Z"}
+{"event": "end", "i": 6, "rc": 0, "stderr": "", "t": "2026-12-23T21:50:50Z"}
+{"event": "start", "i": 7, "lib": "openssl", "op": "sha3-256-64", "workers": 1, "mode": "latency", "warmup": 2, "windows": 3, "window": 10, "t": "2026-12-23T21:50:50Z"}
+{"event": "end", "i": 7, "rc": 0, "stderr": "", "t": "2026-12-23T21:51:22Z"}
+{"event": "start", "i": 8, "lib": "openssl", "op": "sha3-256-4096", "workers": 8, "mode": "throughput", "warmup": 10, "windows": 5, "window": 20, "t": "2026-12-23T21:51:22Z"}
+{"event": "end", "i": 8, "rc": 0, "stderr": "", "t": "2026-12-23T21:53:13Z"}
+{"event": "start", "i": 9, "lib": "fastpq", "op": "mldsa65-keygen", "workers": 1, "mode": "latency", "warmup": 2, "windows": 3, "window": 10, "t": "2026-12-23T21:53:13Z"}
+{"event": "end", "i": 9, "rc": 0, "stderr": "", "t": "2026-12-23T21:53:45Z"}
+{"event": "start", "i": 10, "lib": "fastpq", "op": "sha3-256-64", "workers": 1, "mode": "latency", "warmup": 2, "windows": 3, "window": 10, "t": "2026-12-23T21:53:45Z"}
+{"event": "end", "i": 10, "rc": 0, "stderr": "", "t": "2026-12-23T21:54:17Z"}
+{"event": "start", "i": 11, "lib": "openssl", "op": "mlkem768-keygen-decaps", "workers": 1, "mode": "throughput", "warmup": 10, "windows": 5, "window": 20, "t": "2026-12-23T21:54:17Z"}
+{"event": "end", "i": 11, "rc": 0, "stderr": "", "t": "2026-12-23T21:56:07Z"}
+{"event": "start", "i": 12, "lib": "openssl", "op": "mldsa65-verify", "workers": 1, "mode": "throughput", "warmup": 10, "windows": 5, "window": 20, "t": "2026-12-23T21:56:07Z"}
+{"event": "end", "i": 12, "rc": 0, "stderr": "", "t": "2026-12-23T21:57:58Z"}
+{"event": "start", "i": 13, "lib": "openssl", "op": "mlkem768-encaps-prepared", "workers": 4, "mode": "throughput", "warmup": 10, "windows": 5, "window": 20, "t": "2026-12-23T21:57:58Z"}
+{"event": "end", "i": 13, "rc": 0, "stderr": "", "t": "2026-12-23T21:59:48Z"}
+{"event": "start", "i": 14, "lib": "openssl", "op": "mldsa65-sign", "workers": 1, "mode": "throughput", "warmup": 10, "windows": 5, "window": 20, "t": "2026-12-23T21:59:48Z"}
+{"event": "end", "i": 14, "rc": 0, "stderr": "", "t": "2026-12-23T22:01:39Z"}
+{"event": "start", "i": 15, "lib": "openssl", "op": "sha3-256-4096", "workers": 1, "mode": "latency", "warmup": 2, "windows": 3, "window": 10, "t": "2026-12-23T22:01:39Z"}
+{"event": "end", "i": 15, "rc": 0, "stderr": "", "t": "2026-12-23T22:02:11Z"}
+{"event": "start", "i": 16, "lib": "openssl", "op": "mlkem768-keygen", "workers": 1, "mode": "throughput", "warmup": 10, "windows": 5, "window": 20, "t": "2026-12-23T22:02:11Z"}
+{"event": "end", "i": 16, "rc": 0, "stderr": "", "t": "2026-12-23T22:04:01Z"}
+{"event": "start", "i": 17, "lib": "fastpq", "op": "mlkem768-encaps-prepared", "workers": 4, "mode": "throughput", "warmup": 10, "windows": 5, "window": 20, "t": "2026-12-23T22:04:01Z"}
+{"event": "end", "i": 17, "rc": 0, "stderr": "", "t": "2026-12-23T22:05:52Z"}
+{"event": "start", "i": 18, "lib": "openssl", "op": "mlkem768-keygen", "workers": 8, "mode": "throughput", "warmup": 10, "windows": 5, "window": 20, "t": "2026-12-23T22:05:52Z"}
+{"event": "end", "i": 18, "rc": 0, "stderr": "", "t": "2026-12-23T22:07:42Z"}
+{"event": "start", "i": 19, "lib": "fastpq", "op": "sha3-256-4096", "workers": 1, "mode": "latency", "warmup": 2, "windows": 3, "window": 10, "t": "2026-12-23T22:07:42Z"}
+{"event": "end", "i": 19, "rc": 0, "stderr": "", "t": "2026-12-23T22:08:14Z"}
+{"event": "start", "i": 20, "lib": "fastpq", "op": "mlkem768-encaps-prepared", "workers": 1, "mode": "throughput", "warmup": 10, "windows": 5, "window": 20, "t": "2026-12-23T22:08:14Z"}
+{"event": "end", "i": 20, "rc": 0, "stderr": "", "t": "2026-12-23T22:10:04Z"}
+{"event": "start", "i": 21, "lib": "fastpq", "op": "mlkem768-decaps", "workers": 1, "mode": "latency", "warmup": 2, "windows": 3, "window": 10, "t": "2026-12-23T22:10:04Z"}
+{"event": "end", "i": 21, "rc": 0, "stderr": "", "t": "2026-12-23T22:10:37Z"}
+{"event": "start", "i": 22, "lib": "fastpq", "op": "mlkem768-encaps-prepared", "workers": 8, "mode": "throughput", "warmup": 10, "windows": 5, "window": 20, "t": "2026-12-23T22:10:37Z"}
+{"event": "end", "i": 22, "rc": 0, "stderr": "", "t": "2026-12-23T22:12:27Z"}
+{"event": "start", "i": 23, "lib": "fastpq", "op": "mlkem768-keygen-decaps", "workers": 1, "mode": "latency", "warmup": 2, "windows": 3, "window": 10, "t": "2026-12-23T22:12:27Z"}
+{"event": "end", "i": 23, "rc": 0, "stderr": "", "t": "2026-12-23T22:12:59Z"}
+{"event": "start", "i": 24, "lib": "fastpq", "op": "mlkem768-keygen", "workers": 1, "mode": "latency", "warmup": 2, "windows": 3, "window": 10, "t": "2026-12-23T22:12:59Z"}
+{"event": "end", "i": 24, "rc": 0, "stderr": "", "t": "2026-12-23T22:13:31Z"}
+{"event": "start", "i": 25, "lib": "fastpq", "op": "sha3-256-4096", "workers": 4, "mode": "throughput", "warmup": 10, "windows": 5, "window": 20, "t": "2026-12-23T22:13:31Z"}
+{"event": "end", "i": 25, "rc": 0, "stderr": "", "t": "2026-12-23T22:15:22Z"}
+{"event": "start", "i": 26, "lib": "openssl", "op": "mldsa65-verify", "workers": 1, "mode": "latency", "warmup": 2, "windows": 3, "window": 10, "t": "2026-12-23T22:15:22Z"}
+{"event": "end", "i": 26, "rc": 0, "stderr": "", "t": "2026-12-23T22:15:54Z"}
+{"event": "start", "i": 27, "lib": "fastpq", "op": "mlkem768-keygen-decaps", "workers": 4, "mode": "throughput", "warmup": 10, "windows": 5, "window": 20, "t": "2026-12-23T22:15:54Z"}
+{"event": "end", "i": 27, "rc": 0, "stderr": "", "t": "2026-12-23T22:17:44Z"}
+{"event": "start", "i": 28, "lib": "fastpq", "op": "mlkem768-decaps-prepared", "workers": 4, "mode": "throughput", "warmup": 10, "windows": 5, "window": 20, "t": "2026-12-23T22:17:44Z"}
+{"event": "end", "i": 28, "rc": 0, "stderr": "", "t": "2026-12-23T22:19:34Z"}
+{"event": "start", "i": 29, "lib": "openssl", "op": "mlkem768-encaps-prepared", "workers": 1, "mode": "throughput", "warmup": 10, "windows": 5, "window": 20, "t": "2026-12-23T22:19:34Z"}
+{"event": "end", "i": 29, "rc": 0, "stderr": "", "t": "2026-12-23T22:21:25Z"}
+{"event": "start", "i": 30, "lib": "openssl", "op": "mldsa65-sign", "workers": 1, "mode": "latency", "warmup": 2, "windows": 3, "window": 10, "t": "2026-12-23T22:21:25Z"}
+{"event": "end", "i": 30, "rc": 0, "stderr": "", "t": "2026-12-23T22:21:57Z"}
+{"event": "start", "i": 31, "lib": "openssl", "op": "mldsa65-sign", "workers": 8, "mode": "throughput", "warmup": 10, "windows": 5, "window": 20, "t": "2026-12-23T22:21:57Z"}
+{"event": "end", "i": 31, "rc": 0, "stderr": "", "t": "2026-12-23T22:23:48Z"}
+{"event": "start", "i": 32, "lib": "fastpq", "op": "mldsa65-sign-prepared", "workers": 8, "mode": "throughput", "warmup": 10, "windows": 5, "window": 20, "t": "2026-12-23T22:23:48Z"}
+{"event": "end", "i": 32, "rc": 0, "stderr": "", "t": "2026-12-23T22:25:38Z"}
+{"event": "start", "i": 33, "lib": "fastpq", "op": "mlkem768-encaps", "workers": 1, "mode": "latency", "warmup": 2, "windows": 3, "window": 10, "t": "2026-12-23T22:25:38Z"}
+{"event": "end", "i": 33, "rc": 0, "stderr": "", "t": "2026-12-23T22:26:11Z"}
+{"event": "start", "i": 34, "lib": "fastpq", "op": "mlkem768-keygen", "workers": 8, "mode": "throughput", "warmup": 10, "windows": 5, "window": 20, "t": "2026-12-23T22:26:11Z"}
+{"event": "end", "i": 34, "rc": 0, "stderr": "", "t": "2026-12-23T22:28:01Z"}
+{"event": "start", "i": 35, "lib": "openssl", "op": "sha3-256-4096", "workers": 1, "mode": "throughput", "warmup": 10, "windows": 5, "window": 20, "t": "2026-12-23T22:28:01Z"}
+{"event": "end", "i": 35, "rc": 0, "stderr": "", "t": "2026-12-23T22:29:51Z"}
+{"event": "start", "i": 36, "lib": "openssl", "op": "mlkem768-decaps", "workers": 1, "mode": "throughput", "warmup": 10, "windows": 5, "window": 20, "t": "2026-12-23T22:29:51Z"}
+{"event": "end", "i": 36, "rc": 0, "stderr": "", "t": "2026-12-23T22:31:41Z"}
+{"event": "start", "i": 37, "lib": "openssl", "op": "mldsa65-sign-prepared", "workers": 1, "mode": "latency", "warmup": 2, "windows": 3, "window": 10, "t": "2026-12-23T22:31:41Z"}
+{"event": "end", "i": 37, "rc": 0, "stderr": "", "t": "2026-12-23T22:32:14Z"}
+{"event": "start", "i": 38, "lib": "fastpq", "op": "mlkem768-decaps-prepared", "workers": 8, "mode": "throughput", "warmup": 10, "windows": 5, "window": 20, "t": "2026-12-23T22:32:14Z"}
+{"event": "end", "i": 38, "rc": 0, "stderr": "", "t": "2026-12-23T22:34:04Z"}
+{"event": "start", "i": 39, "lib": "openssl", "op": "mlkem768-decaps-prepared", "workers": 8, "mode": "throughput", "warmup": 10, "windows": 5, "window": 20, "t": "2026-12-23T22:34:04Z"}
+{"event": "end", "i": 39, "rc": 0, "stderr": "", "t": "2026-12-23T22:35:55Z"}
+{"event": "start", "i": 40, "lib": "fastpq", "op": "mldsa65-verify", "workers": 1, "mode": "throughput", "warmup": 10, "windows": 5, "window": 20, "t": "2026-12-23T22:35:55Z"}
+{"event": "end", "i": 40, "rc": 0, "stderr": "", "t": "2026-12-23T22:37:45Z"}
+{"event": "start", "i": 41, "lib": "openssl", "op": "mldsa65-verify", "workers": 4, "mode": "throughput", "warmup": 10, "windows": 5, "window": 20, "t": "2026-12-23T22:37:45Z"}
+{"event": "end", "i": 41, "rc": 0, "stderr": "", "t": "2026-12-23T22:39:35Z"}
+{"event": "start", "i": 42, "lib": "fastpq", "op": "mldsa65-sign-prepared", "workers": 1, "mode": "throughput", "warmup": 10, "windows": 5, "window": 20, "t": "2026-12-23T22:39:35Z"}
+{"event": "end", "i": 42, "rc": 0, "stderr": "", "t": "2026-12-23T22:41:25Z"}
+{"event": "start", "i": 43, "lib": "openssl", "op": "mldsa65-keygen", "workers": 1, "mode": "throughput", "warmup": 10, "windows": 5, "window": 20, "t": "2026-12-23T22:41:25Z"}
+{"event": "end", "i": 43, "rc": 0, "stderr": "", "t": "2026-12-23T22:43:16Z"}
+{"event": "start", "i": 44, "lib": "openssl", "op": "mldsa65-sign-prepared", "workers": 4, "mode": "throughput", "warmup": 10, "windows": 5, "window": 20, "t": "2026-12-23T22:43:16Z"}
+{"event": "end", "i": 44, "rc": 0, "stderr": "", "t": "2026-12-23T22:45:06Z"}
+{"event": "start", "i": 45, "lib": "fastpq", "op": "mldsa65-sign-prepared", "workers": 4, "mode": "throughput", "warmup": 10, "windows": 5, "window": 20, "t": "2026-12-23T22:45:06Z"}
+{"event": "end", "i": 45, "rc": 0, "stderr": "", "t": "2026-12-23T22:46:57Z"}
+{"event": "start", "i": 46, "lib": "openssl", "op": "sha3-256-64", "workers": 4, "mode": "throughput", "warmup": 10, "windows": 5, "window": 20, "t": "2026-12-23T22:46:57Z"}
+{"event": "end", "i": 46, "rc": 0, "stderr": "", "t": "2026-12-23T22:48:47Z"}
+{"event": "start", "i": 47, "lib": "fastpq", "op": "mldsa65-keygen", "workers": 8, "mode": "throughput", "warmup": 10, "windows": 5, "window": 20, "t": "2026-12-23T22:48:47Z"}
+{"event": "end", "i": 47, "rc": 0, "stderr": "", "t": "2026-12-23T22:50:37Z"}
+{"event": "start", "i": 48, "lib": "openssl", "op": "sha3-256-64", "workers": 8, "mode": "throughput", "warmup": 10, "windows": 5, "window": 20, "t": "2026-12-23T22:50:37Z"}
+{"event": "end", "i": 48, "rc": 0, "stderr": "", "t": "2026-12-23T22:52:27Z"}
+{"event": "start", "i": 49, "lib": "fastpq", "op": "mlkem768-keygen-decaps", "workers": 1, "mode": "throughput", "warmup": 10, "windows": 5, "window": 20, "t": "2026-12-23T22:52:27Z"}
+{"event": "end", "i": 49, "rc": 0, "stderr": "", "t": "2026-12-23T22:54:18Z"}
+{"event": "start", "i": 50, "lib": "fastpq", "op": "mlkem768-decaps-prepared", "workers": 1, "mode": "throughput", "warmup": 10, "windows": 5, "window": 20, "t": "2026-12-23T22:54:18Z"}
+{"event": "end", "i": 50, "rc": 0, "stderr": "", "t": "2026-12-23T22:56:08Z"}
+{"event": "start", "i": 51, "lib": "openssl", "op": "mlkem768-decaps-prepared", "workers": 1, "mode": "latency", "warmup": 2, "windows": 3, "window": 10, "t": "2026-12-23T22:56:08Z"}
+{"event": "end", "i": 51, "rc": 0, "stderr": "", "t": "2026-12-23T22:56:40Z"}
+{"event": "start", "i": 52, "lib": "openssl", "op": "mlkem768-encaps", "workers": 1, "mode": "latency", "warmup": 2, "windows": 3, "window": 10, "t": "2026-12-23T22:56:40Z"}
+{"event": "end", "i": 52, "rc": 0, "stderr": "", "t": "2026-12-23T22:57:12Z"}
+{"event": "start", "i": 53, "lib": "fastpq", "op": "mlkem768-decaps", "workers": 1, "mode": "throughput", "warmup": 10, "windows": 5, "window": 20, "t": "2026-12-23T22:57:12Z"}
+{"event": "end", "i": 53, "rc": 0, "stderr": "", "t": "2026-12-23T22:59:03Z"}
+{"event": "start", "i": 54, "lib": "fastpq", "op": "mlkem768-keygen", "workers": 4, "mode": "throughput", "warmup": 10, "windows": 5, "window": 20, "t": "2026-12-23T22:59:03Z"}
+{"event": "end", "i": 54, "rc": 0, "stderr": "", "t": "2026-12-23T23:00:53Z"}
+{"event": "start", "i": 55, "lib": "openssl", "op": "mlkem768-decaps", "workers": 4, "mode": "throughput", "warmup": 10, "windows": 5, "window": 20, "t": "2026-12-23T23:00:53Z"}
+{"event": "end", "i": 55, "rc": 0, "stderr": "", "t": "2026-12-23T23:02:43Z"}
+{"event": "start", "i": 56, "lib": "openssl", "op": "mlkem768-encaps", "workers": 8, "mode": "throughput", "warmup": 10, "windows": 5, "window": 20, "t": "2026-12-23T23:02:43Z"}
+{"event": "end", "i": 56, "rc": 0, "stderr": "", "t": "2026-12-23T23:04:33Z"}
+{"event": "start", "i": 57, "lib": "openssl", "op": "sha3-256-64", "workers": 1, "mode": "throughput", "warmup": 10, "windows": 5, "window": 20, "t": "2026-12-23T23:04:33Z"}
+{"event": "end", "i": 57, "rc": 0, "stderr": "", "t": "2026-12-23T23:06:24Z"}
+{"event": "start", "i": 58, "lib": "fastpq", "op": "mlkem768-encaps-prepared", "workers": 1, "mode": "latency", "warmup": 2, "windows": 3, "window": 10, "t": "2026-12-23T23:06:24Z"}
+{"event": "end", "i": 58, "rc": 0, "stderr": "", "t": "2026-12-23T23:06:56Z"}
+{"event": "start", "i": 59, "lib": "openssl", "op": "mlkem768-keygen", "workers": 4, "mode": "throughput", "warmup": 10, "windows": 5, "window": 20, "t": "2026-12-23T23:06:56Z"}
+{"event": "end", "i": 59, "rc": 0, "stderr": "", "t": "2026-12-23T23:08:46Z"}
+{"event": "start", "i": 60, "lib": "fastpq", "op": "mldsa65-keygen", "workers": 1, "mode": "throughput", "warmup": 10, "windows": 5, "window": 20, "t": "2026-12-23T23:08:46Z"}
+{"event": "end", "i": 60, "rc": 0, "stderr": "", "t": "2026-12-23T23:10:36Z"}
+{"event": "start", "i": 61, "lib": "openssl", "op": "mldsa65-keygen", "workers": 1, "mode": "latency", "warmup": 2, "windows": 3, "window": 10, "t": "2026-12-23T23:10:36Z"}
+{"event": "end", "i": 61, "rc": 0, "stderr": "", "t": "2026-12-23T23:11:09Z"}
+{"event": "start", "i": 62, "lib": "fastpq", "op": "sha3-256-64", "workers": 8, "mode": "throughput", "warmup": 10, "windows": 5, "window": 20, "t": "2026-12-23T23:11:09Z"}
+{"event": "end", "i": 62, "rc": 0, "stderr": "", "t": "2026-12-23T23:12:59Z"}
+{"event": "start", "i": 63, "lib": "openssl", "op": "mlkem768-keygen-decaps", "workers": 8, "mode": "throughput", "warmup": 10, "windows": 5, "window": 20, "t": "2026-12-23T23:12:59Z"}
+{"event": "end", "i": 63, "rc": 0, "stderr": "", "t": "2026-12-23T23:14:49Z"}
+{"event": "start", "i": 64, "lib": "fastpq", "op": "mlkem768-encaps", "workers": 1, "mode": "throughput", "warmup": 10, "windows": 5, "window": 20, "t": "2026-12-23T23:14:49Z"}
+{"event": "end", "i": 64, "rc": 0, "stderr": "", "t": "2026-12-23T23:16:39Z"}
+{"event": "start", "i": 65, "lib": "fastpq", "op": "mldsa65-verify", "workers": 1, "mode": "latency", "warmup": 2, "windows": 3, "window": 10, "t": "2026-12-23T23:16:39Z"}
+{"event": "end", "i": 65, "rc": 0, "stderr": "", "t": "2026-12-23T23:17:12Z"}
+{"event": "start", "i": 66, "lib": "fastpq", "op": "mldsa65-sign", "workers": 4, "mode": "throughput", "warmup": 10, "windows": 5, "window": 20, "t": "2026-12-23T23:17:12Z"}
+{"event": "end", "i": 66, "rc": 0, "stderr": "", "t": "2026-12-23T23:19:02Z"}
+{"event": "start", "i": 67, "lib": "openssl", "op": "mlkem768-keygen", "workers": 1, "mode": "latency", "warmup": 2, "windows": 3, "window": 10, "t": "2026-12-23T23:19:02Z"}
+{"event": "end", "i": 67, "rc": 0, "stderr": "", "t": "2026-12-23T23:19:34Z"}
+{"event": "start", "i": 68, "lib": "fastpq", "op": "mldsa65-verify", "workers": 8, "mode": "throughput", "warmup": 10, "windows": 5, "window": 20, "t": "2026-12-23T23:19:34Z"}
+{"event": "end", "i": 68, "rc": 0, "stderr": "", "t": "2026-12-23T23:21:24Z"}
+{"event": "start", "i": 69, "lib": "openssl", "op": "mlkem768-decaps", "workers": 1, "mode": "latency", "warmup": 2, "windows": 3, "window": 10, "t": "2026-12-23T23:21:24Z"}
+{"event": "end", "i": 69, "rc": 0, "stderr": "", "t": "2026-12-23T23:21:57Z"}
+{"event": "start", "i": 70, "lib": "openssl", "op": "mlkem768-keygen-decaps", "workers": 1, "mode": "latency", "warmup": 2, "windows": 3, "window": 10, "t": "2026-12-23T23:21:57Z"}
+{"event": "end", "i": 70, "rc": 0, "stderr": "", "t": "2026-12-23T23:22:29Z"}
+{"event": "start", "i": 71, "lib": "fastpq", "op": "mlkem768-decaps-prepared", "workers": 1, "mode": "latency", "warmup": 2, "windows": 3, "window": 10, "t": "2026-12-23T23:22:29Z"}
+{"event": "end", "i": 71, "rc": 0, "stderr": "", "t": "2026-12-23T23:23:01Z"}
+{"event": "start", "i": 72, "lib": "openssl", "op": "mlkem768-encaps-prepared", "workers": 8, "mode": "throughput", "warmup": 10, "windows": 5, "window": 20, "t": "2026-12-23T23:23:01Z"}
+{"event": "end", "i": 72, "rc": 0, "stderr": "", "t": "2026-12-23T23:24:52Z"}
+{"event": "start", "i": 73, "lib": "openssl", "op": "mldsa65-verify", "workers": 8, "mode": "throughput", "warmup": 10, "windows": 5, "window": 20, "t": "2026-12-23T23:24:52Z"}
+{"event": "end", "i": 73, "rc": 0, "stderr": "", "t": "2026-12-23T23:26:42Z"}
+{"event": "start", "i": 74, "lib": "fastpq", "op": "mlkem768-keygen", "workers": 1, "mode": "throughput", "warmup": 10, "windows": 5, "window": 20, "t": "2026-12-23T23:26:42Z"}
+{"event": "end", "i": 74, "rc": 0, "stderr": "", "t": "2026-12-23T23:28:32Z"}
+{"event": "start", "i": 75, "lib": "openssl", "op": "sha3-256-4096", "workers": 4, "mode": "throughput", "warmup": 10, "windows": 5, "window": 20, "t": "2026-12-23T23:28:32Z"}
+{"event": "end", "i": 75, "rc": 0, "stderr": "", "t": "2026-12-23T23:30:22Z"}
+{"event": "start", "i": 76, "lib": "fastpq", "op": "mldsa65-sign-prepared", "workers": 1, "mode": "latency", "warmup": 2, "windows": 3, "window": 10, "t": "2026-12-23T23:30:22Z"}
+{"event": "end", "i": 76, "rc": 0, "stderr": "", "t": "2026-12-23T23:30:55Z"}
+{"event": "start", "i": 77, "lib": "openssl", "op": "mlkem768-encaps", "workers": 4, "mode": "throughput", "warmup": 10, "windows": 5, "window": 20, "t": "2026-12-23T23:30:55Z"}
+{"event": "end", "i": 77, "rc": 0, "stderr": "", "t": "2026-12-23T23:32:45Z"}
+{"event": "start", "i": 78, "lib": "fastpq", "op": "sha3-256-64", "workers": 1, "mode": "throughput", "warmup": 10, "windows": 5, "window": 20, "t": "2026-12-23T23:32:45Z"}
+{"event": "end", "i": 78, "rc": 0, "stderr": "", "t": "2026-12-23T23:34:35Z"}
+{"event": "start", "i": 79, "lib": "fastpq", "op": "mlkem768-decaps", "workers": 8, "mode": "throughput", "warmup": 10, "windows": 5, "window": 20, "t": "2026-12-23T23:34:35Z"}
+{"event": "end", "i": 79, "rc": 0, "stderr": "", "t": "2026-12-23T23:36:25Z"}
+{"event": "start", "i": 80, "lib": "openssl", "op": "mldsa65-sign-prepared", "workers": 8, "mode": "throughput", "warmup": 10, "windows": 5, "window": 20, "t": "2026-12-23T23:36:25Z"}
+{"event": "end", "i": 80, "rc": 0, "stderr": "", "t": "2026-12-23T23:38:16Z"}
+{"event": "start", "i": 81, "lib": "fastpq", "op": "mldsa65-sign", "workers": 8, "mode": "throughput", "warmup": 10, "windows": 5, "window": 20, "t": "2026-12-23T23:38:16Z"}
+{"event": "end", "i": 81, "rc": 0, "stderr": "", "t": "2026-12-23T23:40:06Z"}
+{"event": "start", "i": 82, "lib": "openssl", "op": "mldsa65-keygen", "workers": 4, "mode": "throughput", "warmup": 10, "windows": 5, "window": 20, "t": "2026-12-23T23:40:06Z"}
+{"event": "end", "i": 82, "rc": 0, "stderr": "", "t": "2026-12-23T23:41:57Z"}
+{"event": "start", "i": 83, "lib": "fastpq", "op": "sha3-256-64", "workers": 4, "mode": "throughput", "warmup": 10, "windows": 5, "window": 20, "t": "2026-12-23T23:41:57Z"}
+{"event": "end", "i": 83, "rc": 0, "stderr": "", "t": "2026-12-23T23:43:47Z"}
+{"event": "start", "i": 84, "lib": "openssl", "op": "mldsa65-sign-prepared", "workers": 1, "mode": "throughput", "warmup": 10, "windows": 5, "window": 20, "t": "2026-12-23T23:43:47Z"}
+{"event": "end", "i": 84, "rc": 0, "stderr": "", "t": "2026-12-23T23:45:38Z"}
+{"event": "start", "i": 85, "lib": "fastpq", "op": "mldsa65-keygen", "workers": 4, "mode": "throughput", "warmup": 10, "windows": 5, "window": 20, "t": "2026-12-23T23:45:38Z"}
+{"event": "end", "i": 85, "rc": 0, "stderr": "", "t": "2026-12-23T23:47:28Z"}
+{"event": "start", "i": 86, "lib": "fastpq", "op": "mldsa65-verify", "workers": 4, "mode": "throughput", "warmup": 10, "windows": 5, "window": 20, "t": "2026-12-23T23:47:28Z"}
+{"event": "end", "i": 86, "rc": 0, "stderr": "", "t": "2026-12-23T23:49:18Z"}
+{"event": "start", "i": 87, "lib": "fastpq", "op": "mldsa65-sign", "workers": 1, "mode": "throughput", "warmup": 10, "windows": 5, "window": 20, "t": "2026-12-23T23:49:18Z"}
+{"event": "end", "i": 87, "rc": 0, "stderr": "", "t": "2026-12-23T23:51:08Z"}
+{"event": "start", "i": 88, "lib": "openssl", "op": "mlkem768-keygen-decaps", "workers": 4, "mode": "throughput", "warmup": 10, "windows": 5, "window": 20, "t": "2026-12-23T23:51:08Z"}
+{"event": "end", "i": 88, "rc": 0, "stderr": "", "t": "2026-12-23T23:52:59Z"}
+{"event": "start", "i": 89, "lib": "fastpq", "op": "mldsa65-sign", "workers": 1, "mode": "latency", "warmup": 2, "windows": 3, "window": 10, "t": "2026-12-23T23:52:59Z"}
+{"event": "end", "i": 89, "rc": 0, "stderr": "", "t": "2026-12-23T23:53:31Z"}
+{"event": "start", "i": 90, "lib": "fastpq", "op": "mlkem768-decaps", "workers": 4, "mode": "throughput", "warmup": 10, "windows": 5, "window": 20, "t": "2026-12-23T23:53:31Z"}
+{"event": "end", "i": 90, "rc": 0, "stderr": "", "t": "2026-12-23T23:55:21Z"}
+{"event": "start", "i": 91, "lib": "fastpq", "op": "sha3-256-4096", "workers": 1, "mode": "throughput", "warmup": 10, "windows": 5, "window": 20, "t": "2026-12-23T23:55:21Z"}
+{"event": "end", "i": 91, "rc": 0, "stderr": "", "t": "2026-12-23T23:57:11Z"}
+{"event": "start", "i": 92, "lib": "openssl", "op": "mlkem768-encaps", "workers": 1, "mode": "throughput", "warmup": 10, "windows": 5, "window": 20, "t": "2026-12-23T23:57:11Z"}
+{"event": "end", "i": 92, "rc": 0, "stderr": "", "t": "2026-12-23T23:59:02Z"}
+{"event": "start", "i": 93, "lib": "openssl", "op": "mlkem768-encaps-prepared", "workers": 1, "mode": "latency", "warmup": 2, "windows": 3, "window": 10, "t": "2026-12-23T23:59:02Z"}
+{"event": "end", "i": 93, "rc": 0, "stderr": "", "t": "2026-12-23T23:59:34Z"}
+{"event": "start", "i": 94, "lib": "openssl", "op": "mlkem768-decaps-prepared", "workers": 1, "mode": "throughput", "warmup": 10, "windows": 5, "window": 20, "t": "2026-12-23T23:59:34Z"}
+{"event": "end", "i": 94, "rc": 0, "stderr": "", "t": "2026-12-24T00:01:24Z"}
+{"event": "start", "i": 95, "lib": "openssl", "op": "mldsa65-sign", "workers": 4, "mode": "throughput", "warmup": 10, "windows": 5, "window": 20, "t": "2026-12-24T00:01:24Z"}
+{"event": "end", "i": 95, "rc": 0, "stderr": "", "t": "2026-12-24T00:03:15Z"}
+{"event": "done", "t": "2026-12-24T00:03:15Z"}

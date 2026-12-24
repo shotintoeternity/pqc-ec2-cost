@@ -1,0 +1,139 @@
+{
+  "schema_version": 1,
+  "run_id": "c3-c7i",
+  "role": "server",
+  "collected_utc": "2026-12-24T00:11:25Z",
+  "host": {
+    "hostname": "ip-10-42-1-22",
+    "os": "Ubuntu 24.04.5 LTS",
+    "kernel": "7.0.0-1021-aws",
+    "arch": "x86_64"
+  },
+  "cpu": {
+    "model": "Intel(R) Xeon(R) Platinum 8488C",
+    "logical": 8,
+    "flags_of_interest": [
+      "adx",
+      "avx2",
+      "avx512f",
+      "avx512vl",
+      "bmi2"
+    ],
+    "threads_per_core": 2,
+    "cores_per_socket": 4,
+    "sockets": 1,
+    "topology": [
+      {
+        "cpu": 0,
+        "core_id": 0,
+        "package": 0,
+        "siblings": "0,4"
+      },
+      {
+        "cpu": 1,
+        "core_id": 1,
+        "package": 0,
+        "siblings": "1,5"
+      },
+      {
+        "cpu": 2,
+        "core_id": 2,
+        "package": 0,
+        "siblings": "2,6"
+      },
+      {
+        "cpu": 3,
+        "core_id": 3,
+        "package": 0,
+        "siblings": "3,7"
+      },
+      {
+        "cpu": 4,
+        "core_id": 0,
+        "package": 0,
+        "siblings": "0,4"
+      },
+      {
+        "cpu": 5,
+        "core_id": 1,
+        "package": 0,
+        "siblings": "1,5"
+      },
+      {
+        "cpu": 6,
+        "core_id": 2,
+        "package": 0,
+        "siblings": "2,6"
+      },
+      {
+        "cpu": 7,
+        "core_id": 3,
+        "package": 0,
+        "siblings": "3,7"
+      }
+    ]
+  },
+  "kernel": {
+    "release": "7.0.0-1021-aws",
+    "cmdline": "BOOT_IMAGE=/vmlinuz-7.0.0-1021-aws root=PARTUUID=1acb740d-c826-45cc-91b3-42b8f94f335e ro console=tty1 console=ttyS0 nvme_core.io_timeout=4294967295 panic=-1",
+    "vulnerabilities": {
+      "gather_data_sampling": "Not affected",
+      "ghostwrite": "Not affected",
+      "indirect_target_selection": "Not affected",
+      "itlb_multihit": "Not affected",
+      "l1tf": "Not affected",
+      "mds": "Not affected",
+      "meltdown": "Not affected",
+      "mmio_stale_data": "Not affected",
+      "old_microcode": "Not affected",
+      "reg_file_data_sampling": "Not affected",
+      "retbleed": "Not affected",
+      "spec_rstack_overflow": "Not affected",
+      "spec_store_bypass": "Mitigation: Speculative Store Bypass disabled via prctl",
+      "spectre_v1": "Mitigation: usercopy/swapgs barriers and __user pointer sanitization",
+      "spectre_v2": "Mitigation: Enhanced / Automatic IBRS; IBPB: conditional; PBRSB-eIBRS: SW sequence; BHI: BHI_DIS_S",
+      "srbds": "Not affected",
+      "tsa": "Not affected",
+      "tsx_async_abort": "Not affected",
+      "vmscape": "Not affected"
+    }
+  },
+  "toolchain": {
+    "cc": [
+      "cc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0"
+    ],
+    "python": "3.12.3"
+  },
+  "sources": {
+    "upstream_commit_pinned": "a9d52cd52f439085d5bcb306a8c318cd258878e9",
+    "upstream_commit_checked_out": "",
+    "openssl_version": "3.5.9",
+    "openssl_sha256": "603f5602e2eef00d77fbd429d34dcd5822bb301757a1bc9cdb24c670f1eb859a",
+    "study_commit": "a284bd29f617a04fcc8212487b486394bcd5332a",
+    "study_dirty": false,
+    "study_source": "archive"
+  },
+  "builds": {
+    "fastpq_cflags": "-O2 (upstream Makefile default)",
+    "fastpq_target_observed": "avx512",
+    "openssl_flags": [
+      "CC=$(CROSS_COMPILE)gcc",
+      "CFLAGS=-Wall -O3 -fPIC -ffunction-sections",
+      "CNF_CFLAGS=-pthread -m64 -Wa,--noexecstack"
+    ]
+  },
+  "ec2": {
+    "instance_type": "c7i.2xlarge",
+    "instance_id": "i-060ea2c460885f0e1",
+    "ami_id": "ami-0bc61800db4b2b4d5",
+    "az": "us-east-1c",
+    "az_id": "use1-az4",
+    "region": "us-east-1",
+    "lifecycle": "spot"
+  },
+  "pricing": {
+    "usd_per_hour": 0.357,
+    "checked": "2026-12-23",
+    "basis": "Linux On-Demand, shared tenancy"
+  }
+}

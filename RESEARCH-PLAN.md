@@ -2,11 +2,8 @@
 
 Working plan for carrying out `AWS-PQC-Research-Plan.md` (protocol v1, 23 Dec 2026).
 
-**Status (2026-12-23):** Pilot done (about $3.40, torn down and verified); gate GO with the ML-DSA bound of v1.1
-item 22. Scope reduced to primitives only, on Spot with On-Demand cost basis (v1.1 items 20–23; expected total about
-$11). Next: freeze the protocol, then five cohorts. D5 settled: blog post, with the repository public alongside it.
-The protocol says *what* to measure. This file covers what upstream already provides,
-gaps in v1, decisions still open, and the ordered work. Started 2026-12-23.
+**Status (2026-12-24):** Main study complete: five cohorts (one zone each), torn down and verified; report in
+`reports/main-study-report.md`. Next: blog post (D5).
 
 ---
 
@@ -119,11 +116,11 @@ The problems are elsewhere:
       TLS grid with refinement, ENA allowance counters, kernel mitigations in manifests. Protocol v1.1 items 14–19.
 
 ### Week 2 – Main measurement (about $6.50 AWS on Spot)
-- [ ] Five primitives-only cohorts (`infra/cohort.tfvars.example`, `spot = true`), one zone per cohort, back to back on one day (v1.1 item 24), with matched windows and randomized workload order (seed recorded).
-- [ ] Teardown verification script after each cohort: no instances, volumes or EIPs left with the project tag.
+- [x] Five primitives-only cohorts (`infra/cohort.tfvars.example`, `spot = true`), one zone per cohort, back to back on one day (v1.1 item 24), with matched windows and randomized workload order (seed recorded).
+- [x] Teardown verification script after each cohort: no instances, volumes or EIPs left with the project tag.
 
 ### Week 3 – Analysis and release (10–16 h)
-- [ ] Host medians, within-cohort ratios, and the ranking rule from §3.2.
+- [x] Host medians, within-cohort ratios, and the ranking rule from §3.2 (`analysis/study_report.py`): 70 of 72 comparisons decided.
 - [ ] Charts: cost vs throughput; latency percentiles; ranking-change table.
 - [ ] Reconcile with Cost Explorer by tag. Write the two-page brief. Publish the repository.
 
